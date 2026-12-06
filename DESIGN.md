@@ -1,0 +1,39 @@
+# Design principles and tests
+
+How Underpainting pages should look and read, and how to check a page before it goes live. Applies to the public site, the members app, and branded tool pages. The brand kit (`brand/`) holds colors, type and logo files.
+
+Sources: the user's own design feedback (2026-11-08 onward) and section 4 of "The Filmmaker's Rulebook: Quick Checklist" (birep's "LLM UI Smells" gist), adopted 2026-12-06 and adapted to this project.
+
+## Principles
+
+1. **Every visual move has a reason.** A border, gradient, animation or extra style must show state or hierarchy. "It looked too plain" is not a reason. Calm and plain is the goal.
+2. **Space and type do the structuring.** Single column, a consistent spacing scale, at most two type styles per page. No rows of identical bordered cards.
+3. **One primary action per view.** One button; everything else is a text link.
+4. **Talk about the reader's work, not the tools.** Say "your plan", not the app's name or "board". Don't name hosting, sign-in or AI tools in public copy.
+5. **Plain, direct words.** "I" and "you", never "we/us". No hype verbs (elevate, supercharge, unlock, seamless). Simple, and not sounding like AI. "Coaching" appears once, in the FAQ only.
+6. **Labels only when something is live or unusual.** No status pills, tags, eyebrow labels or monospace numbers for decoration. Mark a state only if it changes or needs attention.
+7. **No emoji in headings or buttons.** Icons only when they do a job, monochrome, matching the text color. No illustrations on the landing page.
+
+## Tests
+
+Run before pushing a page change. **Auto** = `bash scripts/design-check.sh` (also runs on every push to main; a failure emails you). **Look** = 2-minute manual check on phone and desktop.
+
+| # | Test | How |
+|---|------|-----|
+| T1 | Each border, gradient, animation and color change answers "what state or level does this show?" Animations/gradients carry a `/* why: ... */` comment. | Auto (comment) + Look |
+| T2 | No monospace type, eyebrow labels or decorative numbers. | Auto (mono) + Look |
+| T3 | Every badge, pill or tag marks a live, important or non-default state. Count them; zero is normal. | Look |
+| T4 | No tool or stack names in public copy (Vikunja, openTodo, Pocket ID, Fly.io, Claude, etc.). | Auto |
+| T5 | No hype verbs, no we/us/our, no "board" or "shared plan", "coach" at most once. Read the page aloud: does it sound like a person? | Auto + Look |
+| T6 | No rows of identical bordered boxes; at most two type styles; spacing feels even. | Look |
+| T7 | No emoji; any icon is monochrome and does a job. | Auto (emoji) + Look |
+| T8 | Exactly one primary button in view at a time. | Look |
+
+## Known exceptions
+
+- `brand/` is an internal reference page: it names tools and shows color chips on purpose. Not scanned.
+- Pricing tiers on the landing page use three bordered boxes. Side-by-side tiers are a real comparison, so this is allowed for now; revisit if the page feels boxy (T6).
+
+## Changing this file
+
+Change a principle only with a DECISIONS.md entry. Add a word to the scan in `scripts/design-check.sh` when a review catches the same thing twice.

@@ -1,0 +1,14 @@
+# Tripwire for DESIGN.md: runs the automated design checks on every push to main.
+# A failure emails the repo owner; the site is still live, so fix forward or revert.
+name: Design check
+on:
+  push:
+    branches: [main]
+    paths: ["**.html", "scripts/design-check.sh"]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/design-check.sh
