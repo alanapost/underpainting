@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Underpainting · the plan underneath your plan</title>
+
+<meta name="description" content="Help to set up and improve the way you get things done, mostly on your own: a free weekly work session, a plan, and 1:1 calls.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237c3f25'/%3E%3Cpath transform='translate%284.634 25.811%29 scale%280.03206 -0.03206%29' fill='%23f2ece1' d='M572 510Q572 560 549.5 586.5Q527 613 483 613Q480 613 480.0 619.0Q480 625 483 625Q506 625 531.0 623.5Q556 622 585 622Q610 622 634.5 623.5Q659 625 680 625Q682 625 682.0 619.0Q682 613 680 613Q640 613 619.5 586.5Q599 560 599 510V227Q599 152 569.0 98.0Q539 44 485.0 15.5Q431 -13 359 -13Q285 -13 229.0 15.5Q173 44 142.0 97.0Q111 150 111 223V544Q111 573 105.0 587.5Q99 602 81.5 607.5Q64 613 30 613Q27 613 27.0 619.0Q27 625 30 625Q55 625 85.0 623.5Q115 622 150 622Q186 622 216.5 623.5Q247 625 270 625Q273 625 273.0 619.0Q273 613 270 613Q236 613 218.5 607.0Q201 601 195.5 586.0Q190 571 190 542V258Q190 138 242.0 78.5Q294 19 386 19Q474 19 523.0 73.5Q572 128 572 226Z'/%3E%3C/svg%3E">
+<!-- Design preview D (painted first screen + gallery rows), 2026-12-24. Not live. No external requests. -->
+<style>
+@font-face { font-family: 'Cormorant Garamond'; src: url(../../fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url(../../fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(../../fonts/source-serif-4-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(../../fonts/source-serif-4-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(../../fonts/source-serif-4-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+img, svg { display: block; }
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+h1, h2, h3, p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.hp { position: absolute; left: -9999px; }
+.btns { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.btn { display: inline-block; padding: .8rem 1.3rem; border: 1.5px solid var(--accent); border-radius: 0; text-decoration: none; font: 600 16px/1.2 'Source Serif 4', Georgia, serif; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.textlink { font-weight: 600; text-decoration: none; }
+.textlink::before { content: "→\00a0\00a0"; font-weight: 400; }
+.textlink:hover { text-decoration: underline; }
+.invite label { display: block; margin-bottom: .4rem; }
+.invite .row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.invite input[type=email] { flex: 1 1 13rem; min-width: 0; padding: .75rem .85rem; font: inherit; border: 1.5px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
+details summary { cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+.mark { position: relative; display: inline-block; text-decoration: none; color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1; }
+.mark span { display: block; white-space: nowrap; }
+.mark .under { position: absolute; left: .07em; top: .3em; color: var(--accent); opacity: .45; }
+.mark { padding-bottom: .3em; }
+.mark .over { position: relative; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Combined: painted first screen, then gallery rows. One spacing scale, text trimmed to letter edges so equal padding looks equal. */
+:root { --bg: #efebe4; --paper: #f7f4ee; --ink: #1f1a16; --muted: #615749; --accent: #8a3f22; --accent-ink: #fff; --line: #cfc6b8; --edge: #a99b88; --dark: #17110e;
+  --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem; --s6: 6rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1714; --paper: #24201c; --ink: #eee6db; --muted: #b3a595; --accent: #d9926a; --accent-ink: #1b1714; --line: #3b332c; --edge: #6b5d50; } }
+body { font: 18px/1.6 'Source Serif 4', Charter, Georgia, serif; }
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
+@media (min-width: 48rem) { .wrap { padding: 0 3rem; } }
+h1, h2, h3, .tagline, .price, summary, .lede, .big { font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-weight: 500; }
+/* trim the font's built-in space above capitals and below the baseline, so the space you set is the space you see */
+h2, h3, p, li, summary, label, .price { text-box: trim-both cap alphabetic; }
+
+/* header sits on the dark first screen */
+header.top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: var(--s3) 0; }
+.bar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: var(--s1) var(--s3); }
+.bar .mark { display: none; }
+nav { font-size: 16px; }
+nav a { color: #f6efe4; }
+nav a.login { color: #d9c9b6; }
+
+/* first screen: one picture, the page scrolls up over it */
+.hero { position: sticky; top: 0; z-index: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--dark); color: #f6efe4; }
+.ground { position: absolute; inset: 0; }
+/* why: the picture is cut to the leaf's oval so it reads as one shape on the dark ground, not a photo of a page */
+.ground img { position: absolute; width: min(78vw, 70rem); height: auto; right: -14vw; top: 50%; transform: translateY(-50%) rotate(171deg);
+  -webkit-mask-image: radial-gradient(ellipse 40.5% 39.5% at 50.5% 49.5%, #000 86%, transparent 99%); mask-image: radial-gradient(ellipse 40.5% 39.5% at 50.5% 49.5%, #000 86%, transparent 99%);
+  filter: brightness(.6) saturate(.95) contrast(1.05); }
+/* why: a soft dark wash on the left keeps the white text readable where it crosses the picture */
+.ground::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(23,17,14,.92) 0%, rgba(23,17,14,.55) 45%, rgba(23,17,14,0) 75%); }
+.ground::after { content: ""; position: absolute; inset: 0; z-index: 2; opacity: .3; mix-blend-mode: overlay; background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (max-width: 48rem) { .ground img { width: 165vw; right: -80vw; top: 30%; filter: brightness(.5) saturate(.95); } .ground::before { background: linear-gradient(180deg, rgba(23,17,14,.2) 0%, rgba(23,17,14,.75) 45%, rgba(23,17,14,.92) 100%); } }
+.hero-in { position: relative; z-index: 3; width: 100%; padding-top: 9rem; padding-bottom: var(--s5); }
+.hero h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); line-height: .92; letter-spacing: -.01em; }
+.tagline { font-style: italic; font-size: clamp(1.5rem, 3vw, 2.2rem); color: #f0c39d; margin: var(--s1) 0 var(--s4); }
+.lede { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; max-width: 30ch; }
+.hero-more { max-width: 34rem; display: grid; gap: var(--s2); margin-top: var(--s3); color: #e9ddcf; }
+.hero-more p { text-box: none; }
+.hero .btns { margin-top: var(--s1); }
+.hero .btn.primary { background: #f6efe4; color: #1a1411; border-color: #f6efe4; }
+.hero .textlink { color: #f6efe4; }
+.hero a:focus-visible { outline-color: #f6efe4; }
+
+/* the rest of the page is the painting on top */
+main > section:not(.hero), footer { position: relative; z-index: 1; background: var(--bg); }
+section:not(.hero) { padding: var(--s6) 0; }
+section.get { padding-top: var(--s5); }
+h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.05; margin-bottom: var(--s4); }
+.kit .item { display: grid; gap: var(--s3); padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.item h3 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.1; }
+.item h3 .for { display: block; margin-top: var(--s2); font: italic 400 16px/1.3 'Source Serif 4', Georgia, serif; color: var(--muted); }
+.item .body { display: grid; gap: var(--s3); max-width: 36rem; }
+@media (min-width: 52rem) { .kit .item { grid-template-columns: 5fr 6fr; gap: var(--s4); } }
+.invite label { margin-bottom: var(--s2); }
+.invite .small { margin-top: var(--s3); }
+.coming { margin-top: var(--s1); }
+#coming-text { margin-bottom: var(--s2); }
+
+.who .prose { display: grid; gap: var(--s3); max-width: 38rem; }
+.who .big { font-size: clamp(1.7rem, 2.8vw, 2.3rem); line-height: 1.2; margin-bottom: var(--s1); }
+@media (min-width: 60rem) { .who .wrap, .faq .wrap, .privacy .wrap { display: grid; grid-template-columns: 5fr 6fr; gap: var(--s4); } .who h2, .faq h2, .privacy h2 { margin: 0; } }
+
+.tiers { display: grid; gap: var(--s4); }
+.tier { display: flex; flex-direction: column; gap: var(--s2); border-top: 1px solid var(--line); padding-top: var(--s4); }
+.tier h3 { font-size: 1.6rem; }
+.price { font-size: 2.6rem; line-height: 1; }
+.price small { font: 400 16px 'Source Serif 4', Georgia, serif; color: var(--muted); }
+.tier .muted { flex: 1; font-size: 16px; }
+.tier .textlink { margin-top: var(--s1); text-box: trim-both cap alphabetic; }
+.more { display: grid; gap: var(--s4); margin-top: var(--s5); }
+.after h3 { font-size: 1.6rem; margin-bottom: var(--s3); }
+.after ol { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--s2); }
+.note { display: grid; gap: var(--s3); font-size: 16px; color: var(--muted); align-content: start; }
+.note strong { color: var(--ink); }
+@media (min-width: 52rem) { .tiers { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } .more { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } .after { grid-column: span 2; max-width: 36rem; } }
+
+.qs details { border-top: 1px solid var(--line); padding: var(--s3) 0; }
+summary { font-size: 1.55rem; line-height: 1.2; display: block; padding-right: var(--s4); position: relative; }
+summary::after { content: "+"; position: absolute; right: 0; bottom: 0; line-height: 1; color: var(--muted); font-family: 'Source Serif 4', serif; font-size: 1.1rem; }
+details[open] summary::after { content: "–"; }
+details p { margin-top: var(--s2); max-width: 38rem; }
+.privacy p { max-width: 38rem; }
+footer { padding: var(--s4) 0 var(--s5); color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); }
+footer .wrap { display: grid; gap: var(--s2); }
+footer a { color: var(--muted); }
+.credit { font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .hero { position: relative; } }
+@media (max-height: 34rem) { .hero { position: relative; } }
+/* inside a block of text, keep normal leading so paragraphs stay distinct; trim only the outer edges */
+.item .body > p, .who .prose > p, .after li { text-box: none; }
+.item .body > :first-child, .who .prose > :first-child { text-box: trim-start cap alphabetic; }
+.item .body > p:last-child, .who .prose > p:last-child { text-box: trim-end cap alphabetic; }
+.item .body, .who .prose { gap: var(--s2); }
+/* Mondrian option: the underpainting fills the first screen; dark text on its pale sky */
+.hero { background: #b9c0c4; color: var(--ink-on-sky); --ink-on-sky: #1c1a19; }
+.ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; top: 0; right: 0; transform: none; -webkit-mask-image: none; mask-image: none; filter: none; }
+/* why: a light wash over the left keeps dark text readable on the painting */
+.ground::before { background: linear-gradient(90deg, rgba(240,236,228,.72) 0%, rgba(240,236,228,.35) 50%, rgba(240,236,228,0) 80%); }
+.ground::after { opacity: .18; }
+@media (max-width: 48rem) { .ground img { width: 100%; right: 0; top: 0; filter: none; } .ground::before { background: linear-gradient(180deg, rgba(240,236,228,.2) 0%, rgba(240,236,228,.6) 50%, rgba(240,236,228,.75) 100%); } }
+nav a { color: #1c1a19; }
+nav a.login { color: #4a4540; }
+.tagline { color: #7a3a20; }
+.hero-more { color: #2a2623; }
+.hero .btn.primary { background: #8a3f22; color: #fff; border-color: #8a3f22; }
+.hero .textlink { color: #1c1a19; }
+.hero a:focus-visible { outline-color: #1c1a19; }
+
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="mark" href="#top" aria-label="Underpainting, back to top"><span class="under" aria-hidden="true">Underpainting</span><span class="over">Underpainting</span></a>
+    <nav aria-label="Page">
+      <a href="#work-session">Work session</a>
+      <a href="#membership">Prices</a>
+      <a href="#questions">Questions</a>
+      <a class="login" href="https://members.underpainting.club">Member login</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="ground" aria-hidden="true"><img src="../../images/hero-mondrian.jpg" alt="" decoding="async" fetchpriority="high"></div>
+    <div class="wrap hero-in">
+      <h1>Underpainting</h1>
+      <p class="tagline">the plan underneath your plan</p>
+      <p class="lede">Know why you’re doing it and how. Get more done, with more confidence.</p>
+      <div class="hero-more">
+        <p class="bridge">Underpainting helps you set up and improve the way you get things done, for work or for fun: a solo practice, a side project, a website you have to keep up.</p>
+        <p>Start with a free weekly work session. Add a plan and 1:1 help when you want more.</p>
+        <div class="btns">
+          <a class="btn primary" href="#work-session">Try a free work session</a>
+          <a class="textlink" href="#membership">See prices</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap">
+      <h2>What you get</h2>
+      <div class="kit">
+        <div class="item">
+          <h3>One calm place for all of it <span class="for">any membership</span></h3>
+          <div class="body">
+            <p>The half-finished ideas, the bill you keep forgetting, the page you meant to fix: put them all in, and stop carrying them in your head. Open it and you see the few things that matter now. The rest stays out of the way until you need it. Each week you pick one thing to work on next. It’s yours, and you can take everything with you. If your membership includes 1:1 calls, you work on it together.</p>
+          </div>
+        </div>
+        <div class="item" id="work-session">
+          <h3>An hour of company every week <span class="for">free for everyone</span></h3>
+          <div class="body">
+            <p>Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern), on video. It opens with how last week’s plans went and what everyone is working on today. Then an hour of work side by side. To close, everyone names one thing they’ll do by next Wednesday. If you want to talk something through, stay for the last 10 minutes. It’s free.</p>
+            <p>No sign-up. Get the calendar invite by email. It has the link to join, and it works with any calendar app.</p>
+            <form class="invite" id="invite" method="post" action="https://members.underpainting.club/work-session/invite">
+              <label for="invite-email">Your email</label>
+              <div class="row">
+                <input id="invite-email" name="email" type="email" autocomplete="email" required>
+                <button class="btn primary" type="submit">Email me the invite</button>
+              </div>
+              <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <p id="invite-status" role="status" hidden></p>
+              <p class="small muted">Your email is used once to send the invite, then not kept. Or <a href="/members/work-session.ics" download>download the calendar file</a>.</p>
+            </form>
+            <form class="coming" id="coming" method="post" action="https://members.underpainting.club/work-session/coming">
+              <p id="coming-text" hidden></p>
+              <button class="btn ghost" id="coming-btn" type="submit">I’ll come this week</button>
+            </form>
+          </div>
+        </div>
+        <div class="item">
+          <h3>Someone to call over when you’re stuck <span class="for">$150 membership</span></h3>
+          <div class="body">
+            <p>Focused attention: two 45-minute 1:1 calls a month. You talk it out, find the real problem, and work out how to fix it yourself. You also look at your whole setup together: how you plan, the tools you use, what you’re trying to build or fix. You work out the smallest next step, what you didn’t know you needed, and when it’s worth asking a specialist. If you’re building your own tool with AI, you get help to make it work. Messages between calls get an answer within two working days.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="who">
+    <div class="wrap">
+      <h2>Who it’s for</h2>
+      <div class="prose">
+        <p class="big">If your technical and organizational systems always lag behind your ideas and ideals, this is for you.</p>
+        <p>You’re good at your own work. Then there’s the website, the billing, the IT, and the marketing: enough for a whole other person’s job, fitted in around yours. You can do the research and follow the instructions, but it’s a lot at once, so it’s easy to put off, or to pay for more than you need.</p>
+        <p>Maybe you’ve just left a larger organization to open your own practice or consultancy. Maybe you’re making a website, app, or shop on the side, for money or for fun. No technical background needed.</p>
+        <p>You put up the scaffolding for your idea, so you can refine it, make it real, and keep it going. The methods come from how software gets made, so you don’t have to invent your own system or stretch a grocery list to hold a whole business. The steps are small, the plan is one page, and you have company while you work.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="prices" id="membership">
+    <div class="wrap">
+      <h2>Prices</h2>
+      <div class="tiers">
+        <div class="tier">
+          <h3>Work session</h3>
+          <p class="price">Free</p>
+          <p class="muted">Add it to your calendar, come when you can.</p>
+          <a class="textlink" href="#work-session">Add it</a>
+        </div>
+        <div class="tier">
+          <h3>Community</h3>
+          <p class="price">$15 <small>/ month</small></p>
+          <p class="muted">One calm place for everything you’re working on, laid out and ready to use. Plus the members’ chat, where you can ask anything. Cancel any time.</p>
+          <a class="textlink" href="https://buy.stripe.com/3cIfZga4H9mp8Fwaj28Ra00">Start Community</a>
+        </div>
+        <div class="tier">
+          <h3>Community + 1:1</h3>
+          <p class="price">$150 <small>/ month</small></p>
+          <p class="muted">Everything in Community, plus focused attention: two 45-minute calls a month to work on your plan and setup together. Your messages get an answer within two working days.</p>
+          <a class="textlink" href="https://buy.stripe.com/3cI8wO2Cf425cVMaj28Ra01">Start with 1:1</a>
+        </div>
+      </div>
+      <div class="more">
+      <div class="after">
+        <h3>After you sign up</h3>
+        <ol>
+          <li>Within two days, you get a welcome email with your login, the chat, and the work-session link.</li>
+          <li>Log in once, and your plan is there, laid out and ready to use.</li>
+          <li>If your membership includes 1:1 calls, book your first one. Bring your notes and half-finished pieces, and you’ll turn them into a plan together.</li>
+        </ol>
+      </div>
+      <div class="note">
+        <p><strong>Not sure yet?</strong> <a href="https://book.underpainting.club/paint/intro">Book a free 20-minute intro call</a> and leave with a clearer next step.</p>
+        <p><strong>Money tight right now?</strong> Ask for free or reduced access. Say what you can pay ($0 is fine). No proof needed. <span data-places>5 of 5 places are open right now.</span> <a href="/free-access/">Request access</a></p>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="questions">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="qs">
+        <details><summary>What if I miss a week?</summary><p>That’s fine, everyone does. Come back when you can and pick up where you left off.</p></details>
+        <details><summary>Will you do it for me?</summary><p>The 1:1 calls are for working things out together: what to do, in what order, and how. You do the work, with help when something gets in the way. If there’s something you’d rather hand off, you can ask. Sometimes that’s possible.</p></details>
+        <details><summary>Why not just ask an AI?</summary><p>The right tool is usually the one that works for you. If that’s an AI, bring it along. You can get help with it here too, even if all you have is an idea or a rough first try.</p></details>
+        <details><summary>Is this coaching?</summary><p>Partly. The 1:1s use light practices from art, product design, and project management to help you steer your own work. You learn by trying things, undoing them and trying again, so what was hard gets easier. Then there’s a next thing, and you can bring that too.</p></details>
+        <details><summary>Why the name?</summary><p>Painters start with a rough first layer that nobody sees in the finished picture. It sets where everything goes. This is that rough first layer, for your project.</p></details>
+        <details><summary>Who runs it?</summary><p>One person, for now. They went to art school, started in tech support, and spent years as a project and product manager at web agencies, in security and energy, and at a large consumer app. They’re good at spotting big problems early and keeping things the right size. They have ADHD too, so they know what it’s like to have good ideas and a hard time keeping the work moving.</p></details>
+        <details><summary>How do I sign in?</summary><p>One account for everything. The same sign-in opens your plan, the chat, and the calls, so there’s no pile of passwords to keep track of. Your card details go straight to Stripe. Your plan and messages are backed up every night, and the backups are encrypted.</p></details>
+        <details><summary>Can I cancel?</summary><p>Yes, any time, from <a href="https://billing.stripe.com/p/login/3cIfZga4H9mp8Fwaj28Ra00">your membership page</a>. Beta members keep the price they start at for as long as they stay.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <div class="wrap">
+      <h2>Privacy</h2>
+      <p>No trackers, no analytics, no ads. The only cookie is set if you say you’re coming to a work session, so you can take it back. Payments go through Stripe. Your information is never sold or shared.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Underpainting · <a href="mailto:hello@underpainting.club">hello@underpainting.club</a> · <a href="https://billing.stripe.com/p/login/3cIfZga4H9mp8Fwaj28Ra00">Manage or cancel membership</a> · <a href="https://stats.uptimerobot.com/nZorrqIHFV">Status</a></p>
+    <p class="credit">Picture: <a href="https://commons.wikimedia.org/wiki/File:Piet_Mondriaan_-_Underpainting_for_land_and_sky_-_0334257_-_Kunstmuseum_Den_Haag.jpg">Underpainting for land and sky</a>, Piet Mondrian, 1906–07, Kunstmuseum Den Haag. Public domain.</p>
+  </div>
+</footer>
+
+<script>
+// Free and reduced places. Edit OPEN when a place is given or freed (see OPS-RUNBOOK
+// "Free and reduced access requests"). Used by the home page and /free-access/.
+var OPEN = 5, TOTAL = 5;
+document.querySelectorAll('[data-places]').forEach(function (el) {
+  el.textContent = OPEN > 0
+    ? OPEN + ' of ' + TOTAL + ' places are open right now.'
+    : 'All five places are taken right now. Get on the waitlist, and you\u2019ll receive an email when your spot is ready.';
+});
+
+// Work session on the home page: "I'll come this week", the count once it's 5 or more,
+// and who's in the room while it's on. The members app keeps one number per week and
+// resets it after each session. Without JavaScript the button is a plain form post.
+(function () {
+  var API = 'https://members.underpainting.club/work-session/';
+  var form = document.getElementById('coming'), text = document.getElementById('coming-text'), btn = document.getElementById('coming-btn');
+  if (!form || !window.fetch) return;
+  var people = function (n) { return n === 1 ? '1 person' : n + ' people'; };
+  var day = function (iso) { return new Date(iso).toLocaleDateString([], { weekday: 'long' }); };
+  var state = null;
+
+  function show(s) {
+    state = s;
+    var msg = '';
+    if (s.live) {
+      msg = 'Happening now.' + (s.online ? ' ' + people(s.online) + ' in the room.' : '');
+      btn.textContent = 'Join now';
+    } else if (s.you) {
+      msg = 'You’re on the list. See you ' + day(s.start) + '.' + (s.coming ? ' ' + people(s.coming) + ' are planning to come.' : '');
+      btn.textContent = 'Can’t make it after all';
+      btn.className = 'linkish';
+    } else {
+      if (s.coming) msg = people(s.coming) + ' are planning to come this ' + day(s.start) + '. See you there?';
+      btn.textContent = 'I’ll come this week';
+      btn.className = 'btn ghost';
+    }
+    text.textContent = msg;
+    text.hidden = !msg;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!state) return form.submit();
+    if (state.live) { window.location.href = 'https://members.underpainting.club/join'; return; }
+    btn.disabled = true;
+    fetch(API + (state.you ? 'not-coming' : 'coming'), { method: 'POST', credentials: 'include', headers: { accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { state.you = j.you; state.coming = j.coming; show(state); })
+      .catch(function () {})
+      .then(function () { btn.disabled = false; });
+  });
+
+  // Calendar invite by email
+  var inv = document.getElementById('invite'), note = document.getElementById('invite-status');
+  if (inv) inv.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = inv.querySelector('button'); b.disabled = true;
+    fetch(API + 'invite', { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(inv)) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        note.textContent = j.result === 'sent' ? 'Sent. Check your inbox, and your spam folder if it isn’t there in a few minutes.'
+          : j.result === 'bad-email' ? 'That email address doesn’t look right. Check it and try again.'
+          : j.result === 'busy' ? 'Too many invites just now. Try again in an hour, or download the calendar file.'
+          : 'The invite didn’t send. Try again later, or download the calendar file.';
+        note.hidden = false;
+        if (j.result === 'sent') inv.reset();
+      })
+      .catch(function () { note.textContent = 'The invite didn’t send. Try again later.'; note.hidden = false; })
+      .then(function () { b.disabled = false; });
+  });
+
+  fetch(API + 'status', { credentials: 'include' })
+    .then(function (r) { return r.json(); })
+    .then(show)
+    .catch(function () { /* the plain form still works */ });
+})();
+
+</script>
+</body>
+</html>
