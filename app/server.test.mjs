@@ -256,3 +256,80 @@ test("work-session status says only yes/no for signed-in members", async () => {
   const j2 = await (await handler(new Request("https://members.test/work-session/status", { headers: { cookie: c2 } }))).json();
   assert(j2.member === false, "signed in but not a member: no");
 });
+
+// ---------- Stripe membership changes → openTodo tasks ----------
+test("Stripe changes become one openTodo task each, dated when access must change", async () => {
+  const { mail } = await import("./server.mjs");
+  const { createHmac } = await import("node:crypto");
+  process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
+  process.env.OPENTODO_TOKEN = "ot_agent";
+  process.env.SMTP_USER = "u"; process.env.SMTP_PASS = "p";
+  const sent = []; mail.send = async (m) => { sent.push(m); };
+  const store = new Map(); const calls = []; let down = false;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const u = String(input);
+    if (!u.startsWith("https://plan.underpainting.club/")) return realFetch(input, init);
+    if (down) throw new Error("connect ECONNREFUSED");
+    const key = init.headers["idempotency-key"], body = JSON.parse(init.body);
+    calls.push({ key, body, auth: init.headers.authorization });
+    if (store.has(key)) return JSON.stringify(store.get(key).body) === init.body ? new Response(JSON.stringify({ id: store.get(key).id }), { status: 200 }) : new Response("{}", { status: 409 });
+    store.set(key, { id: "t" + store.size, body }); return new Response(JSON.stringify({ id: "t" + (store.size - 1) }), { status: 201 });
+  };
+  const hook = (event, secret = "whsec_test") => {
+    const raw = JSON.stringify(event), t = Math.floor(Date.now() / 1000);
+    const v1 = createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex");
+    return handler(new Request("https://members.test/hooks/stripe", { method: "POST", headers: { "stripe-signature": `t=${t},v1=${v1}` }, body: raw }));
+  };
+  const now = Math.floor(Date.now() / 1000), end = now + 20 * 86400;
+  const pt = (s) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(s * 1000));
+  const parents = () => calls.filter((c) => !c.body.parent_id);
+  try {
+    assert((await hook({ type: "customer.created", data: { object: { id: "cus_1" } } }, "whsec_wrong")).status === 401, "bad signature refused");
+
+    // New member on Community + 1:1 (paid with the 100% code: subtotal still names the plan)
+    let r = await hook({ type: "checkout.session.completed", created: now, data: { object: { mode: "subscription", subscription: "sub_1", customer: "cus_1", amount_subtotal: 15000, amount_total: 0, customer_details: { name: "Pat Lee", email: "pat@example.com" } } } });
+    assert(r.status === 200, "join ok");
+    let p = parents()[0];
+    assert(p.body.title === "Welcome new member Pat Lee (pat@example.com) (Community + 1:1)" && p.body.priority === 1 && p.body.due.date === pt(now), "join task " + JSON.stringify(p.body));
+    assert(p.body.section_id === "dcdc932f-ec47-892d-b11c-eb3f304e87a8" && p.auth === "Bearer ot_agent" && p.body.description.startsWith("**Next step:**"), "Now section, agent key, next step");
+    assert(calls.filter((c) => c.body.parent_id).length === 4 && calls.some((c) => c.body.title.includes("one-on-one group")), "steps incl. one-on-one group");
+
+    // Downgrade scheduled in the portal for the end of the period, then the downgrade itself: one task, due that day
+    calls.length = 0;
+    r = await hook({ type: "subscription_schedule.created", created: now, data: { object: { subscription: "sub_1", customer: "cus_1", status: "active", phases: [{ start_date: now - 86400, items: [{ price: "price_one" }] }, { start_date: end, items: [{ price: "price_comm" }] }] } } });
+    p = parents()[0];
+    assert(r.status === 200 && p.body.due.date === pt(end) && p.body.title.startsWith("End 1:1s for Pat Lee (pat@example.com)"), "downgrade due at period end " + JSON.stringify(p?.body));
+    const n = store.size;
+    r = await hook({ type: "customer.subscription.updated", created: end + 30, data: { object: { id: "sub_1", customer: "cus_1", items: { data: [{ price: { unit_amount: 1500 }, current_period_start: end }] } }, previous_attributes: { items: { data: [{ price: { unit_amount: 15000 } }] } } } });
+    assert(r.status === 200 && store.size === n, "the downgrade itself adds no second task");
+
+    // Same Stripe event twice: no duplicate
+    const up = { type: "customer.subscription.updated", created: now, data: { object: { id: "sub_2", customer: "cus_1", items: { data: [{ price: { unit_amount: 15000 }, current_period_start: now - 9 * 86400 }] } }, previous_attributes: { items: { data: [{ price: { unit_amount: 1500 } }] } } } };
+    await hook(up); const m = store.size; await hook(up);
+    assert(store.size === m && [...store.values()].some((v) => v.body.title.startsWith("Give Pat Lee") && v.body.due.date === pt(now)), "upgrade: due today, once");
+
+    // Cancel at period end: due on the last day, not before
+    calls.length = 0;
+    await hook({ type: "customer.subscription.updated", created: now, data: { object: { id: "sub_3", customer: "cus_9", cancel_at: end, cancel_at_period_end: true, items: { data: [{ price: { unit_amount: 1500 } }] } }, previous_attributes: { cancel_at_period_end: false, cancel_at: null } } });
+    p = parents()[0];
+    assert(p.body.due.date === pt(end) && p.body.title.includes("a member (Stripe customer cus_9)"), "cancel due at end, unknown name falls back");
+
+    // Unrelated update: nothing
+    calls.length = 0;
+    await hook({ type: "customer.subscription.updated", created: now, data: { object: { id: "sub_1", customer: "cus_1", items: { data: [{ price: { unit_amount: 1500 } }] } }, previous_attributes: { default_payment_method: "pm_x" } } });
+    assert(calls.length === 0, "card change: no task");
+
+    // openTodo down: one email with the whole task, 503 so Stripe retries; later the retry creates the task
+    down = true;
+    const del = { type: "customer.subscription.deleted", created: now, data: { object: { id: "sub_4", customer: "cus_1", ended_at: now, items: { data: [{ price: { unit_amount: 15000 } }] } } } };
+    sent.length = 0;
+    assert((await hook(del)).status === 503 && (await hook(del)).status === 503, "503 while down");
+    assert(sent.length === 1 && sent[0].subject.startsWith("Membership change needs a task: Remove access for Pat Lee") && sent[0].text.includes("one-on-one"), "one fallback email");
+    down = false;
+    assert((await hook(del)).status === 200 && [...store.values()].some((v) => v.body.title.startsWith("Remove access for Pat Lee")), "retry creates it");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.STRIPE_WEBHOOK_SECRET; delete process.env.OPENTODO_TOKEN; delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
+  }
+});

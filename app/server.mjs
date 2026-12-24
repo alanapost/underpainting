@@ -3,6 +3,7 @@ import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { timingSafeEqual, createHmac } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { connect as tlsConnect } from "node:tls";
+import { stripeHook } from "./plan-changes.mjs";
 
 // Underpainting members app: signs members in through Pocket ID and serves their page.
 // Plain Node 20+ with no dependencies: `node app/server.mjs` (PORT, default 8000). No database. Settings come from env vars:
@@ -13,6 +14,9 @@ import { connect as tlsConnect } from "node:tls";
 //   ROOM_WORK_SESSION, ROOM_ONE_TO_ONE   Daily room URLs (kept out of the public repo)
 //   ROOM_INTRO          optional; intro-call room, listed on /host
 //   TYMESLOT_WEBHOOK_TOKEN  optional; token set on Tymeslot's webhook to POST /hooks/tymeslot
+//   STRIPE_WEBHOOK_SECRET   optional; signing secret (whsec_) of the Stripe webhook to POST /hooks/stripe
+//   OPENTODO_TOKEN          openTodo Agent key, limited to the underpainting club workspace: membership changes become tasks
+//   OPENTODO_URL, OPENTODO_PROJECT, OPENTODO_SECTION  optional; default plan.underpainting.club, project "underpainting club", section Now
 //   DATA_DIR (default /data; a Fly volume) holds bookings.json
 //   SESSIONS_PER_MONTH (default 2)
 //   DAILY_API_KEY       lets admins get host links at /host (rooms are created there if missing)
@@ -429,6 +433,8 @@ function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, te
 }
 export const mail = { send: smtpSend };
 
+const onStripe = stripeHook({ dataDir: DATA_DIR, env: process.env, mail, groups: { community: G_COMMUNITY, one: G_ONE } });
+
 const SITE = process.env.SITE_URL ?? "https://underpainting.club";
 const hits = new Map(); // ip -> recent submit times; resets on restart, which is fine
 function limited(ip, now = Date.now()) {
@@ -683,6 +689,7 @@ export async function handler(req) {
   if (pathname === "/callback") return callback(req);
   if (pathname === "/logout") return logout();
   if (pathname === "/hooks/tymeslot" && req.method === "POST") return tymeslotHook(req);
+  if (pathname === "/hooks/stripe" && req.method === "POST") return onStripe(req);
   if (pathname === "/free-access" && req.method === "POST") return freeAccess(req);
   if (pathname === "/work-session/status") return wsStatus(req);
   if (pathname === "/work-session/coming" && req.method === "POST") return wsComing(req, false);
