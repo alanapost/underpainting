@@ -91,3 +91,22 @@ section:has(> h2) { margin-top: 2.5rem; border-top: 1px solid var(--line); }
 section > .actions:first-child { margin-top: 0; }
 section > h2 + *, h2 + * { margin-top: 1rem; }
 .btn { font-size: 16px; }
+
+/* ---------- full-screen page (studio time not open yet): the picture fills the window, the text sits in the middle ---------- */
+/* why: one calm screen with the same picture as the home page, instead of a short page on a blank background */
+body.full { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; color: #f6efe4;
+  background: var(--dark) url(https://underpainting.club/images/hero.jpg) 60% 60% / cover no-repeat; }
+body.full::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(23,17,14,.82) 0%, rgba(23,17,14,.7) 55%, rgba(23,17,14,.35) 100%); }
+body.full > * { position: relative; }
+body.full header { background: none; }
+body.full header .wrap { justify-content: center; }
+body.full header::before { display: none; }
+body.full main { flex: 1; display: grid; place-items: center; padding-block: 2rem 3rem; }
+.closed { max-width: 30rem; text-align: center; }
+.closed h1 { font-size: clamp(2.6rem, 8vw, 3.6rem); }
+.closed p { margin-top: 1.5rem; color: #e9ddcf; text-wrap: pretty; }
+.closed .actions { justify-content: center; margin-top: 2rem; }
+body.full .btn { background: #f6efe4; color: #1a1411; }
+body.full a { color: #f6efe4; }
+body.full footer { color: #cdbfae; padding: 0 0 2rem; text-align: center; }
+body.full a:focus-visible { outline: 2px solid #f6efe4; outline-offset: 3px; }

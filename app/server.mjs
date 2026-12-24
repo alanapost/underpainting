@@ -155,13 +155,13 @@ const LINKS = {
   contact: "mailto:hello@underpainting.club?subject=Member%20question",
 };
 
-function page(title, body, s, status = 200, scripts = "") {
+function page(title, body, s, status = 200, scripts = "", bodyClass = "") {
   const right = s ? `<a class="back" href="/logout">Sign out</a>` : "";
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${esc(title)} · Underpainting</title>
 <link rel="icon" href="/brand/favicon.svg"><link rel="stylesheet" href="/members/style.css"></head>
-<body>
+<body${bodyClass ? ` class="${bodyClass}"` : ""}>
 <header><div class="wrap"><a class="wordmark" href="/">Underpainting</a>${right}</div></header>
 <main class="wrap">
 ${body}
@@ -616,14 +616,22 @@ async function wsComing(req, undo) {
 }
 
 // Public door for calendars: opens the room from 10 minutes before the start; otherwise says when.
-function wsJoin() {
+async function wsJoin(req) {
   const ns = nextSession();
   if (ns.live) return redirect(env("ROOM_WORK_SESSION"));
   const when = new Date(ns.start).toLocaleString("en-US", { timeZone: WS_TZ, weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
-  return page("Studio time", `  <div class="intro"><h1>Studio time isn’t open yet</h1>
-    <p>The next one is <time class="local" datetime="${new Date(ns.start).toISOString()}">${esc(when)} Pacific</time>. This link opens the room 10 minutes before it starts.</p></div>
-  <section><div class="actions"><a class="btn" href="/members/work-session.ics" download>Add to your calendar</a>
-  <a href="${SITE}/#work-session">About studio time</a></div></section>`, null);
+  const member = await isSignedInMember(req);
+  const next = member
+    ? `    <p>Until then, open your plan and pick your one thing for studio time, so you can start right away.</p>
+    <div class="actions"><a class="btn" href="${LINKS.plan}">Open your plan</a>
+    <a href="/members/work-session.ics" download>Add to your calendar</a></div>`
+    : `    <div class="actions"><a class="btn" href="/members/work-session.ics" download>Add to your calendar</a>
+    <a href="${SITE}/#work-session">Get the invite by email</a></div>`;
+  return page("Studio time", `  <div class="closed">
+    <h1>Studio time isn’t open yet</h1>
+    <p>The next one is <time class="local" datetime="${new Date(ns.start).toISOString()}">${esc(when)} Pacific</time>. This link opens the room 10 minutes before it starts.</p>
+${next}
+  </div>`, null, 200, "", "full");
 }
 
 // ---------- calendar invite by email (public form on the home page) ----------
@@ -737,7 +745,7 @@ export async function handler(req) {
   if (pathname === "/work-session/coming" && req.method === "POST") return wsComing(req, false);
   if (pathname === "/work-session/not-coming" && req.method === "POST") return wsComing(req, true);
   if (pathname === "/work-session/invite" && req.method === "POST") return wsInvite(req);
-  if (pathname === "/join") return wsJoin();
+  if (pathname === "/join") return wsJoin(req);
   const file = await serveStatic(pathname);
   if (file) return file;
 
