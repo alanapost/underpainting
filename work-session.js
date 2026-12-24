@@ -1,4 +1,4 @@
-// Work session on the home page: "I'll come this week", the count once it's 5 or more,
+// Studio time (code name: work session) on the home page: "I'll come this week", the count once it's 5 or more,
 // and who's in the room while it's on. The members app keeps one number per week and
 // resets it after each session. Without JavaScript the button is a plain form post.
 (function () {
@@ -9,7 +9,7 @@
   var day = function (iso) { return new Date(iso).toLocaleDateString([], { weekday: 'long' }); };
   var state = null;
 
-  // Live dot next to "Work session" in the menu: on while the session runs.
+  // Live dot next to "Studio time" in the menu: on while the session runs.
   var liveDot = function (on) { document.querySelectorAll('.live-dot').forEach(function (d) { d.hidden = !on; }); };
   // Fallback when the members app can't be reached: Wednesdays 10:00-11:30 Pacific.
   var liveBySchedule = function () {
@@ -22,7 +22,7 @@
   function show(s) {
     state = s;
     liveDot(!!s.live);
-    // Signed-in members: the menu's "Work session" goes straight to the session (or its next time, outside hours).
+    // Signed-in members: the menu's "Studio time" goes straight to the session (or its next time, outside hours).
     if (s.member) document.querySelectorAll('[data-member-href]').forEach(function (a) { a.href = a.getAttribute('data-member-href'); });
     var msg = '';
     if (s.live) {

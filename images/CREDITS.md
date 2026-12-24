@@ -2,12 +2,11 @@
 
 One picture is used on the home page: `images/hero.jpg`. To change it, see OPS-RUNBOOK "Change the home page picture".
 
-| File | Work | Artist, date | Source | Rights |
-|------|------|--------------|--------|--------|
-| hero.jpg | "Under side of leaf", from *Victoria Regia, or, The Great Water Lily of America* | William Sharp, 1854 (chromolithograph) | Biodiversity Heritage Library / Missouri Botanical Garden, via Public Domain Image Archive: https://pdimagearchive.org/images/1cb9ea9d-c4e5-440c-94da-ed8c5a26180d/ | Public domain worldwide, no added rights |
+| File | Work | Source | Rights |
+|------|------|--------|--------|
+| hero.jpg | X-ray of Gustav Klimt, *Bauerngarten mit Sonnenblumen*, 1906, oil on canvas, Belvedere, Wien, Inv.-Nr. 3685. Cropped and tinted warm sienna. | Belvedere online collection: https://sammlung.belvedere.at/objects/2483/bauerngarten-mit-sonnenblumen. Foto: Restaurierung / Belvedere, Wien | Museum says the X-ray files are for private use; publication needs their reproduction department. Used while the owner's request is pending (DECISIONS.md, 2026-12-24). Swap to hero-spare.jpg at once if the answer is no. |
+| hero-spare.jpg (ready, not shown) | Piet Mondrian, *Underpainting for land and sky*, 1906–07, Kunstmuseum Den Haag. Tinted warm sienna. | https://commons.wikimedia.org/wiki/File:Piet_Mondriaan_-_Underpainting_for_land_and_sky_-_0334257_-_Kunstmuseum_Den_Haag.jpg | Public domain (artist died 1944) |
 
-Rule: public-domain works for now. Later, the owner's own photos and drawings, or work by artists they know, with written permission and a credit first.
+Rule: the picture must show a real under-layer (underpainting, X-ray, underdrawing), not a finished painting. Later: the owner's own photos and drawings, or work by artists they know, with written permission and a credit.
 
-Option under review (not used on the live page):
-
-| hero-mondrian.jpg | "Underpainting for land and sky" (Onderschildering voor land en lucht) | Piet Mondrian, 1906–07 | Kunstmuseum Den Haag, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Piet_Mondriaan_-_Underpainting_for_land_and_sky_-_0334257_-_Kunstmuseum_Den_Haag.jpg | Public domain (artist died 1944) |
+Old files stay in the public git history after a swap.

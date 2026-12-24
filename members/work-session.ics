@@ -21,21 +21,21 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:work-session@underpainting.club
-DTSTAMP:20261224T000000Z
-SEQUENCE:1
+DTSTAMP:20261224T033000Z
+SEQUENCE:2
 DTSTART;TZID=America/Los_Angeles:20261111T100000
 DTEND;TZID=America/Los_Angeles:20261111T113000
 RRULE:FREQ=WEEKLY;BYDAY=WE
-SUMMARY:Underpainting work session
+SUMMARY:Underpainting studio time
 LOCATION:https://members.underpainting.club/join
-DESCRIPTION:Say what you're working on\, then work side by side for an hou
- r. Free\, and you can come any week.\n\nFirst 15 minutes: how last week's
-  one thing went\, and what you're working on today.\nThen an hour of work
- \, side by side.\nThen 5 minutes: everyone names one thing they'll do by 
- next Wednesday.\nThe last 10 minutes are optional\, for anyone who wants 
- to talk something through.\n\nJoin: https://members.underpainting.club/jo
- in (opens 10 minutes before the start)\nSay you're coming this week: http
- s://underpainting.club/#work-session
+DESCRIPTION:A supportive co-working group call. Say what you're working on\
+ , then work side by side for an hour. Free\, and you can come any week.\n\
+ nFirst 15 minutes: how last week's one thing went\, and what you're workin
+ g on today.\nThen an hour of work\, side by side.\nThen 5 minutes: everyon
+ e names one thing they'll do by next Wednesday.\nThe last 10 minutes are o
+ ptional\, for anyone who wants to talk something through.\n\nJoin: https:/
+ /members.underpainting.club/join (opens 10 minutes before the start)\nSay 
+ you're coming this week: https://underpainting.club/#work-session
 URL:https://members.underpainting.club/join
 END:VEVENT
 END:VCALENDAR

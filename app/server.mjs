@@ -176,7 +176,7 @@ ${scripts}</body></html>`;
 function sessionBlock(room) {
   return `    <p class="when" id="ws-when">Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern)</p>
     <div class="actions">
-      <a class="btn" id="ws-join" href="${esc(room)}" onclick="return joinRoom(this.href, 'ws-stage')">Join the work session</a>
+      <a class="btn" id="ws-join" href="${esc(room)}" onclick="return joinRoom(this.href, 'ws-stage')">Join studio time</a>
       <a id="ws-cal" href="/members/work-session.ics" download>Add to calendar</a>
       <a id="ws-plan" href="${LINKS.plan}" hidden>Open your plan</a>
     </div>
@@ -258,7 +258,7 @@ ${planBlock(await nextSteps(s))}
   </section>
 
   <section>
-    <h2>Session</h2>
+    <h2>Studio time</h2>
 ${ones?.live ? oneStatus(ones) : sessionBlock(ws)}
 ${ones && !ones.live ? oneStatus(ones) : ""}
 ${one ? `    <p class="note"><a href="/one-on-one">Your 1:1</a>: join or book a session.</p>` : ""}
@@ -406,11 +406,11 @@ async function host(s) {
     const [ws, oo, ic] = await Promise.all([hostLink(env("ROOM_WORK_SESSION")), hostLink(env("ROOM_ONE_TO_ONE")), intro ? hostLink(intro) : null]);
     body = `  <div class="intro"><h1>Host</h1><p>Host links let you admit people at the door. They last 6 hours; reload this page for fresh ones.</p></div>
   <section><div class="actions">
-    <a class="btn" href="${esc(ws)}" target="_blank" rel="noopener">Host the work session</a>
+    <a class="btn" href="${esc(ws)}" target="_blank" rel="noopener">Host studio time</a>
     <a href="${esc(oo)}" target="_blank" rel="noopener">Host a 1:1</a>
     ${ic ? `<a href="${esc(ic)}" target="_blank" rel="noopener">Host an intro call</a>` : ""}
   </div>
-  <p class="note">${(await loadComing(nextSession().key)).count} said they’re coming to the next work session. Visitors see the number from ${SHOW_FROM}.</p></section>`;
+  <p class="note">${(await loadComing(nextSession().key)).count} said they’re coming to the next studio time. Visitors see the number from ${SHOW_FROM}.</p></section>`;
   } catch (e) {
     body = `  <div class="intro"><h1>Host</h1><p>${esc(String(e.message ?? e))}. Check DAILY_API_KEY in the app's secrets.</p></div>`;
   }
@@ -620,10 +620,10 @@ function wsJoin() {
   const ns = nextSession();
   if (ns.live) return redirect(env("ROOM_WORK_SESSION"));
   const when = new Date(ns.start).toLocaleString("en-US", { timeZone: WS_TZ, weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
-  return page("Work session", `  <div class="intro"><h1>The work session isn’t open yet</h1>
+  return page("Studio time", `  <div class="intro"><h1>Studio time isn’t open yet</h1>
     <p>The next one is <time class="local" datetime="${new Date(ns.start).toISOString()}">${esc(when)} Pacific</time>. This link opens the room 10 minutes before it starts.</p></div>
   <section><div class="actions"><a class="btn" href="/members/work-session.ics" download>Add to your calendar</a>
-  <a href="${SITE}/#work-session">About the work session</a></div></section>`, null);
+  <a href="${SITE}/#work-session">About studio time</a></div></section>`, null);
 }
 
 // ---------- calendar invite by email (public form on the home page) ----------
@@ -645,7 +645,7 @@ const icsFold = (line) => {
 };
 const icsStamp = (t) => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 export const WS_AGENDA = [
-  "Say what you're working on, then work side by side for an hour. Free, and you can come any week.", "",
+  "A supportive co-working group call. Say what you're working on, then work side by side for an hour. Free, and you can come any week.", "",
   "First 15 minutes: how last week's one thing went, and what you're working on today.",
   "Then an hour of work, side by side.",
   "Then 5 minutes: everyone names one thing they'll do by next Wednesday.",
@@ -664,7 +664,7 @@ export function inviteIcs(to, now = Date.now()) {
     "END:VTIMEZONE", "BEGIN:VEVENT",
     `UID:work-session-${day}-${randomStr().slice(0, 12)}@underpainting.club`, `DTSTAMP:${icsStamp(now)}`, "SEQUENCE:0",
     `DTSTART;TZID=America/Los_Angeles:${day}T100000`, `DTEND;TZID=America/Los_Angeles:${day}T113000`, "RRULE:FREQ=WEEKLY;BYDAY=WE",
-    "SUMMARY:Underpainting work session", `LOCATION:${BASE_URL}/join`, `URL:${BASE_URL}/join`,
+    "SUMMARY:Underpainting studio time", `LOCATION:${BASE_URL}/join`, `URL:${BASE_URL}/join`,
     `DESCRIPTION:${icsText(WS_AGENDA)}`,
     `ORGANIZER;CN=Underpainting:mailto:${ORGANIZER}`,
     `ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=FALSE:mailto:${to}`,
@@ -676,7 +676,7 @@ function inviteMime(to) {
   const b = "up-" + randomStr().slice(0, 16), a = "upa-" + randomStr().slice(0, 16);
   const b64 = (t) => Buffer.from(t.replace(/\r?\n/g, "\r\n")).toString("base64").replace(/.{76}/g, "$&\r\n");
   const ics = inviteIcs(to);
-  const text = `Here's the weekly work session for your calendar: Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern).\n\n${WS_AGENDA}\n\nIf the invite doesn't show up as an event, open the attached invite.ics.\n\nYour address was used only to send this email. It isn't kept or added to any list. To stop, delete the event from your calendar.`;
+  const text = `Here's Underpainting studio time for your calendar, every week: Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern).\n\n${WS_AGENDA}\n\nIf the invite doesn't show up as an event, open the attached invite.ics.\n\nYour address was used only to send this email. It isn't kept or added to any list. To stop, delete the event from your calendar.`;
   return {
     type: `multipart/mixed; boundary="${b}"`,
     body: [
@@ -716,7 +716,7 @@ async function wsInvite(req) {
     await mail.send({
       host: process.env.SMTP_HOST ?? "smtp.fastmail.com", user: process.env.SMTP_USER, pass: process.env.SMTP_PASS,
       from: process.env.MAIL_FROM ?? "notify@underpainting.club", to, replyTo: ORGANIZER,
-      subject: "Underpainting work session: Wednesdays, 10am Pacific", mime: inviteMime(to),
+      subject: "Underpainting studio time: Wednesdays, 10am Pacific", mime: inviteMime(to),
     });
   } catch (e) { console.error("invite: send failed", e.message); invitesToday.sent.delete(h); return done("error", 502); }
   console.log(`invite: sent (${invitesToday.n} today)`); // no address in logs

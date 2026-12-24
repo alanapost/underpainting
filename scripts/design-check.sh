@@ -42,7 +42,7 @@ done
 
 # T9 Outside companies: only ones the user said yes to. Scans the whole file, scripts and styles included.
 # To add a company, the user says yes first; then add its domain here and note it in DECISIONS.md.
-ALLOWED='underpainting\.club|stripe\.com|stats\.uptimerobot\.com|w3\.org'
+ALLOWED='underpainting\.club|stripe\.com|stats\.uptimerobot\.com|w3\.org|belvedere\.at'  # belvedere.at: picture credit link (user, 2026-12-24)
 for f in $PAGES places.js work-session.js; do
   [ -f "$f" ] || continue
   m=$(grep -oiE 'google|gstatic|doubleclick|youtube|facebook|instagram|meta\.com|fbcdn|twitter|x\.com|tiktok|linkedin|microsoft|bing\.com|amazon|cloudflare|jsdelivr|unpkg|cdnjs|gravatar|hotjar|segment\.(io|com)|mixpanel|plausible' "$f" | sort -fu | tr '\n' ' ')
