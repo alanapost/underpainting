@@ -153,6 +153,16 @@ footer a { color: var(--muted); }
 .live-dot[hidden] { display: none; }
 @keyframes livepulse { 50% { box-shadow: 0 0 0 5px rgba(127,209,139,.12), 0 0 14px 4px rgba(127,209,139,.35); } }
 @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+/* why: while studio time is open, one pill at the bottom of the window tells every visitor and lets them join; it is hidden at all other times */
+.onnow { position: fixed; z-index: 20; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem);
+  display: flex; align-items: center; gap: .9rem; padding: .7rem .7rem .7rem 1.1rem;
+  background: #17110e; color: #f6efe4; border: 1px solid rgba(246,239,228,.2); box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 16px; line-height: 1.35; }
+.onnow #onnow-text { flex: 1 1 auto; min-width: 0; }
+.onnow-join { flex: none; }
+.onnow[hidden] { display: none; }
+.onnow-dot { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); }
+.onnow-join { padding: .45rem 1rem; background: #f6efe4; color: #1a1411; font-weight: 600; text-decoration: none; }
+.onnow-join:focus-visible { outline: 2px solid #f6efe4; outline-offset: 3px; }
 /* why: the X-ray fills the first screen; the wash keeps the left side dark for the text */
 .ground img { inset: 0; width: 100%; height: 100%; right: auto; top: 0; object-fit: cover; object-position: 50% 72%; transform: none; -webkit-mask: none; mask: none; filter: brightness(.85) saturate(1); }
 .ground::before { background: linear-gradient(90deg, rgba(23,17,14,.94) 0%, rgba(23,17,14,.78) 35%, rgba(23,17,14,.25) 70%, rgba(23,17,14,.1) 100%); }
@@ -161,6 +171,10 @@ footer a { color: var(--muted); }
 </style>
 </head>
 <body>
+<div class="onnow" id="onnow" role="status" hidden>
+  <span class="onnow-dot" aria-hidden="true"></span><span id="onnow-text">Studio time is open now.</span>
+  <a class="onnow-join" href="https://members.underpainting.club/join">Join now</a>
+</div>
 <header class="top" id="top">
   <div class="wrap bar">
     <a class="mark" href="#top" aria-label="Underpainting, back to top"><span class="under" aria-hidden="true">Underpainting</span><span class="over">Underpainting</span></a>
@@ -184,7 +198,7 @@ footer a { color: var(--muted); }
         <p class="bridge">Underpainting helps you set up and improve the way you get things done, for work or for fun: a solo practice, a side project, a website you have to keep up.</p>
         <p>Start with free weekly studio time. Add a plan and 1:1 help when you want more.</p>
         <div class="btns">
-          <a class="btn primary" href="#work-session">Try free studio time</a>
+          <a class="btn primary" id="hero-cta" href="#work-session">Try free studio time</a>
           <a class="textlink" href="#membership">See prices</a>
         </div>
       </div>

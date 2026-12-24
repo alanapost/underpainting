@@ -24,6 +24,14 @@
     liveDot(!!s.live);
     // Signed-in members: the menu's "Studio time" goes straight to the session (or its next time, outside hours).
     if (s.member) document.querySelectorAll('[data-member-href]').forEach(function (a) { a.href = a.getAttribute('data-member-href'); });
+    // While studio time is open: a "join now" pill for every visitor, and the hero button joins too.
+    var bar = document.getElementById('onnow'), cta = document.getElementById('hero-cta');
+    if (bar) {
+      bar.hidden = !s.live;
+      if (s.live) document.getElementById('onnow-text').textContent = 'Studio time is open now, until ' +
+        new Date(s.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' + (s.online ? ' ' + people(s.online) + ' in the room.' : '');
+    }
+    if (cta && s.live) { cta.href = 'https://members.underpainting.club/join'; cta.textContent = 'Join studio time now'; }
     var msg = '';
     if (s.live) {
       msg = 'Happening now.' + (s.online ? ' ' + people(s.online) + ' in the room.' : '');
@@ -74,8 +82,13 @@
     });
   });
 
-  fetch(API + 'status', { credentials: 'include' })
-    .then(function (r) { return r.json(); })
-    .then(show)
-    .catch(function () { /* the plain form still works */ });
+  var check = function () {
+    fetch(API + 'status', { credentials: 'include' })
+      .then(function (r) { return r.json(); })
+      .then(show)
+      .catch(function () { /* the plain form still works */ });
+  };
+  check();
+  // Look again every 5 minutes while the page is open, so the "open now" pill appears without a reload.
+  setInterval(function () { if (!document.hidden) check(); }, 300000);
 })();
