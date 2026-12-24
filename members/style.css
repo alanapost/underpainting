@@ -181,3 +181,7 @@ body.dash footer .wrap { max-width: 76rem; padding: 0 1.5rem; }
 body.dash section.mhero { padding: 9rem 0 var(--s6); }
 @media (max-width: 48rem) { body.dash section.mhero { padding-top: 10rem; } }
 .account .inner > h2 + .agroup { margin-top: var(--s4); }
+/* one pattern for every version: line, its link right under it, a gap, one button */
+.mhero .pair { margin-top: var(--s4); }
+.mhero .pair > .status:first-child { margin-top: 0; }
+.mhero .status .dot { margin-right: .85em; }

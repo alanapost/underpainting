@@ -194,39 +194,36 @@ ${hasOne(s) ? `      <a href="/#ones">1:1s</a>\n` : ""}      <a href="/#chat">Ch
     </nav>`;
 }
 
-// The top of the members page: one thing that matters now, one button.
+// The top of the members page. One pattern in every version: a line, its link right under it, a gap, one button.
 async function heroState(s, ones, ns, now = Date.now()) {
-  const plan = `<a class="textlink" href="${LINKS.plan}">Open your plan</a>`;
   const dot = `<span class="dot" aria-hidden="true"></span>`;
+  const line = (text, link) => `<p class="status">${text}</p>\n      <p class="calline">${link}</p>`;
+  const btn = (href, text) => `<div class="btns wide"><a class="btn" href="${href}">${text}</a></div>`;
+  const planLink = `<a class="textlink" href="${LINKS.plan}">Open your plan</a>`;
+  const studio = line(`Next studio time: <strong>${wsRange(ns)}</strong>`, `<a class="textlink" href="/members/work-session.ics" download>Add studio time to your calendar</a>`);
   if (isAdmin(s) && now >= ns.start - 30 * 60e3 && now < ns.end) {
-    const n = await inRoom();
     const early = now < ns.start;
-    const line = early ? `Studio time starts at ${ptTime(ns.start)}.` : `Studio time is open now, until ${ptTime(ns.end)}.`;
     // Before the start, no count: Daily's presence may not include people knocking at the door, so a number could be wrong.
-    const who = early ? "" : inRoomText(n);
-    return `<p class="status big">${dot}<span>${line}${who}</span></p>
-      <div class="btns"><a class="btn" href="/host/studio-time">Start studio time as host</a><a class="textlink" href="/host">All host links</a></div>`;
+    const who = early ? "" : inRoomText(await inRoom());
+    return `${line(`${dot}${early ? `Studio time starts at ${ptTime(ns.start)} Pacific.` : `Studio time is open now, until ${ptTime(ns.end)} Pacific.`}${who}`, `<a class="textlink" href="/host">All host links</a>`)}
+      ${btn("/host/studio-time", "Start studio time as host")}`;
   }
-  if (ones?.live) return `<p class="status big">${dot}<span>Your 1:1 is starting.</span></p>
-      <div class="btns"><a class="btn" href="${esc(env("ROOM_ONE_TO_ONE"))}">Join your 1:1</a>${plan}</div>`;
-  if (ns.live) {
-    const n = await inRoom();
-    return `<p class="status big">${dot}<span>Studio time is open now, until ${ptTime(ns.end)}.${inRoomText(n)}</span></p>
-      <div class="btns"><a class="btn" href="${esc(env("ROOM_WORK_SESSION"))}">Join studio time</a>${plan}</div>`;
-  }
+  if (ones?.live) return `${line(`${dot}Your 1:1 is starting.`, planLink)}
+      ${btn(esc(env("ROOM_ONE_TO_ONE")), "Join your 1:1")}`;
+  if (ns.live) return `${line(`${dot}Studio time is open now, until ${ptTime(ns.end)} Pacific.${inRoomText(await inRoom())}`, planLink)}
+      ${btn(esc(env("ROOM_WORK_SESSION")), "Join studio time")}`;
   if (ones && !ones.next && ones.left > 0) {
-    const line = ones.left === PER_MONTH && PER_MONTH === 2 ? "You have two 1:1 calls this month. Pick a time for the first one while the calendar has room."
-      : `You have ${ones.left} 1:1 ${ones.left === 1 ? "call" : "calls"} left this month. Pick a time while the calendar has room.`;
-    return `<p class="status big">${line}</p>
-      <div class="btns"><a class="btn" href="/one-on-one#book">Book a 1:1</a>${plan}</div>`;
+    const text = ones.left === PER_MONTH && PER_MONTH === 2 ? "You have two 1:1 calls this month. <strong>Pick a time for the first one while the calendar has room.</strong>"
+      : `You have ${ones.left} 1:1 ${ones.left === 1 ? "call" : "calls"} left this month. <strong>Pick a time while the calendar has room.</strong>`;
+    return `${line(text, `<a class="textlink" href="/one-on-one#book">Book a 1:1</a>`)}
+      <div class="pair">${studio}</div>
+      ${btn("/one-on-one#book", "Book a 1:1")}`;
   }
-  if (ones?.next) return `<p class="status">Your next 1:1: <strong>${whenText(ones.next.start)}</strong></p>
-      <p class="calline"><a class="textlink" href="${esc(ones.next.reschedule || "/one-on-one")}">Manage your 1:1</a></p>
-      <p class="status sub">Next studio time: ${wsRange(ns)}</p>
-      <div class="btns wide"><a class="btn" href="${LINKS.plan}">Open your plan</a></div>`;
-  return `<p class="status">Next studio time: <strong>${wsRange(ns)}</strong></p>
-      <p class="calline"><a class="textlink" href="/members/work-session.ics" download>Add studio time to your calendar</a></p>
-      <div class="btns wide"><a class="btn" href="${LINKS.plan}">Open your plan</a></div>`;
+  if (ones?.next) return `${line(`Your next 1:1: <strong>${whenText(ones.next.start)}</strong>`, `<a class="textlink" href="${esc(ones.next.reschedule || "/one-on-one")}">Manage your 1:1</a>`)}
+      <div class="pair">${studio}</div>
+      ${btn(LINKS.plan, "Open your plan")}`;
+  return `${studio}
+      ${btn(LINKS.plan, "Open your plan")}`;
 }
 
 async function home(s) {
