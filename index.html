@@ -65,7 +65,7 @@ header.top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding:
 .bar .mark { display: none; }
 nav { font-size: 16px; }
 nav a { color: #f6efe4; }
-nav a.login { color: #f6efe4; }
+nav a.login { color: #d9c9b6; }
 
 /* first screen: one picture, the page scrolls up over it */
 .hero { position: sticky; top: 0; z-index: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--dark); color: #f6efe4; }
@@ -163,8 +163,6 @@ footer a { color: var(--muted); }
 .onnow-dot { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); }
 .onnow-join { padding: .45rem 1rem; background: #f6efe4; color: #1a1411; font-weight: 600; text-decoration: none; }
 .onnow-join:focus-visible { outline: 2px solid #f6efe4; outline-offset: 3px; }
-/* why: the menu sits on the bright part of the picture; a dark band behind it keeps every link readable */
-header.top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -2.5rem; background: linear-gradient(180deg, rgba(23,17,14,.88) 0%, rgba(23,17,14,.6) 55%, rgba(23,17,14,0) 100%); pointer-events: none; }
 /* why: the X-ray fills the first screen; the wash keeps the left side dark for the text */
 .ground img { inset: 0; width: 100%; height: 100%; right: auto; top: 0; object-fit: cover; object-position: 50% 72%; transform: none; -webkit-mask: none; mask: none; filter: brightness(.85) saturate(1); }
 .ground::before { background: linear-gradient(90deg, rgba(23,17,14,.94) 0%, rgba(23,17,14,.78) 35%, rgba(23,17,14,.25) 70%, rgba(23,17,14,.1) 100%); }
