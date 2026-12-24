@@ -138,11 +138,16 @@ footer a { color: var(--muted); }
 .item .body > :first-child, .who .prose > :first-child { text-box: trim-start cap alphabetic; }
 .item .body > p:last-child, .who .prose > p:last-child { text-box: trim-end cap alphabetic; }
 .item .body, .who .prose { gap: var(--s2); }
-.invite.mini { margin-top: var(--s1); }
-.invite.mini label { font-size: 16px; }
-.invite.mini input[type=email] { flex-basis: 100%; }
-.invite.mini .btn { width: 100%; }
+.invite.mini { display: grid; gap: var(--s3); }
+.invite.mini input[type=email] { width: 100%; padding: .75rem .85rem; font: inherit; font-size: 16px; border: 1.5px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
+.linkbtn { justify-self: start; background: none; border: 0; padding: 0; margin-top: var(--s1); font: 600 18px/1.6 'Source Serif 4', Georgia, serif; color: var(--accent); cursor: pointer; text-box: trim-both cap alphabetic; }
+.linkbtn:hover { text-decoration: underline; }
 .tier .muted { text-box: none; margin-top: -.3rem; }
+/* why: the dot shows one live state (the work session is on now); it is hidden at all other times */
+.live-dot { display: inline-block; width: .5rem; height: .5rem; margin-left: .45rem; vertical-align: .12em; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); animation: livepulse 2.4s ease-in-out infinite; }
+.live-dot[hidden] { display: none; }
+@keyframes livepulse { 50% { box-shadow: 0 0 0 5px rgba(127,209,139,.12), 0 0 14px 4px rgba(127,209,139,.35); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
 /* Mondrian option: the underpainting fills the first screen; dark text on its pale sky */
 .hero { background: #b9c0c4; color: var(--ink-on-sky); --ink-on-sky: #1c1a19; }
 .ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; top: 0; right: 0; transform: none; -webkit-mask-image: none; mask-image: none; filter: none; }
@@ -165,7 +170,7 @@ nav a.login { color: #4a4540; }
   <div class="wrap bar">
     <a class="mark" href="#top" aria-label="Underpainting, back to top"><span class="under" aria-hidden="true">Underpainting</span><span class="over">Underpainting</span></a>
     <nav aria-label="Page">
-      <a href="#work-session">Work session</a>
+      <a href="#work-session" data-member-href="https://members.underpainting.club/join">Work session<span class="live-dot" role="img" aria-label="live now" hidden></span></a>
       <a href="#membership">Prices</a>
       <a href="#questions">Questions</a>
       <a class="login" href="https://members.underpainting.club">Member login</a>
@@ -251,14 +256,11 @@ nav a.login { color: #4a4540; }
         <div class="tier">
           <h3>Work session</h3>
           <p class="price">Free</p>
-          <p class="muted">Add it to your calendar, come when you can.</p>
+          <p class="muted">Supportive co-working group call, come when you can.</p>
           <form class="invite mini" method="post" action="https://members.underpainting.club/work-session/invite">
-            <label for="invite-email-2">Your email</label>
-            <div class="row">
-              <input id="invite-email-2" name="email" type="email" autocomplete="email" required>
-              <button class="btn ghost" type="submit">Email me the invite</button>
-            </div>
+            <input id="invite-email-2" name="email" type="email" autocomplete="email" required aria-label="Your email" placeholder="Your email">
             <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="textlink linkbtn" type="submit">Email me the invite</button>
             <p role="status" hidden></p>
           </form>
         </div>
@@ -344,8 +346,21 @@ document.querySelectorAll('[data-places]').forEach(function (el) {
   var day = function (iso) { return new Date(iso).toLocaleDateString([], { weekday: 'long' }); };
   var state = null;
 
+  // Live dot next to "Work session" in the menu: on while the session runs.
+  var liveDot = function (on) { document.querySelectorAll('.live-dot').forEach(function (d) { d.hidden = !on; }); };
+  // Fallback when the members app can't be reached: Wednesdays 10:00-11:30 Pacific.
+  var liveBySchedule = function () {
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var m = +p.hour * 60 + +p.minute; return p.weekday === 'Wed' && m >= 600 && m < 690;
+  };
+  liveDot(liveBySchedule());
+
   function show(s) {
     state = s;
+    liveDot(!!s.live);
+    // Signed-in members: the menu's "Work session" goes straight to the session (or its next time, outside hours).
+    if (s.member) document.querySelectorAll('[data-member-href]').forEach(function (a) { a.href = a.getAttribute('data-member-href'); });
     var msg = '';
     if (s.live) {
       msg = 'Happening now.' + (s.online ? ' ' + people(s.online) + ' in the room.' : '');
