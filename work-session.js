@@ -9,8 +9,21 @@
   var day = function (iso) { return new Date(iso).toLocaleDateString([], { weekday: 'long' }); };
   var state = null;
 
+  // Live dot next to "Work session" in the menu: on while the session runs.
+  var liveDot = function (on) { document.querySelectorAll('.live-dot').forEach(function (d) { d.hidden = !on; }); };
+  // Fallback when the members app can't be reached: Wednesdays 10:00-11:30 Pacific.
+  var liveBySchedule = function () {
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var m = +p.hour * 60 + +p.minute; return p.weekday === 'Wed' && m >= 600 && m < 690;
+  };
+  liveDot(liveBySchedule());
+
   function show(s) {
     state = s;
+    liveDot(!!s.live);
+    // Signed-in members: the menu's "Work session" goes straight to the session (or its next time, outside hours).
+    if (s.member) document.querySelectorAll('[data-member-href]').forEach(function (a) { a.href = a.getAttribute('data-member-href'); });
     var msg = '';
     if (s.live) {
       msg = 'Happening now.' + (s.online ? ' ' + people(s.online) + ' in the room.' : '');
