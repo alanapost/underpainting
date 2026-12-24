@@ -4,7 +4,7 @@ name: Design check
 on:
   push:
     branches: [main]
-    paths: ["**.html", "scripts/design-check.sh"]
+    paths: ["**.html", "places.js", "work-session.js", "scripts/design-check.sh"]
   workflow_dispatch:
 jobs:
   check:

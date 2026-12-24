@@ -13,6 +13,7 @@ Sources: the user's own design feedback (2026-11-08 onward) and section 4 of "Th
 5. **Plain, direct words.** "I" and "you", never "we/us". No hype verbs (elevate, supercharge, unlock, seamless). Simple, and not sounding like AI. "Coaching" appears once, in the FAQ only.
 6. **Labels only when something is live or unusual.** No status pills, tags, eyebrow labels or monospace numbers for decoration. Mark a state only if it changes or needs attention.
 7. **No emoji in headings or buttons.** Icons only when they do a job, monochrome, matching the text color. No illustrations on the landing page.
+8. **No outside company unless the user said yes to it.** No links, scripts, fonts, embeds or names of Google or any other company the user hasn't approved. To the user, an unapproved one on the site is the same as the site being defaced. Approved now: Stripe (payments), UptimeRobot (status page). Self-hosted tools on underpainting.club subdomains are fine.
 
 ## Tests
 
@@ -28,6 +29,7 @@ Run before pushing a page change. **Auto** = `bash scripts/design-check.sh` (als
 | T6 | No rows of identical bordered boxes; at most two type styles; spacing feels even. | Look |
 | T7 | No emoji; any icon is monochrome and does a job. | Auto (emoji) + Look |
 | T8 | Exactly one primary button in view at a time. | Look |
+| T9 | No unapproved outside company: no Google or other ad-company names, links or scripts, and every outside link is on the approved list in `scripts/design-check.sh`. | Auto |
 
 ## Known exceptions
 

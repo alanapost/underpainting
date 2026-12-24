@@ -40,5 +40,16 @@ for f in $PAGES; do
   fi
 done
 
+# T9 Outside companies: only ones the user said yes to. Scans the whole file, scripts and styles included.
+# To add a company, the user says yes first; then add its domain here and note it in DECISIONS.md.
+ALLOWED='underpainting\.club|stripe\.com|stats\.uptimerobot\.com|w3\.org'
+for f in $PAGES places.js work-session.js; do
+  [ -f "$f" ] || continue
+  m=$(grep -oiE 'google|gstatic|doubleclick|youtube|facebook|instagram|meta\.com|fbcdn|twitter|x\.com|tiktok|linkedin|microsoft|bing\.com|amazon|cloudflare|jsdelivr|unpkg|cdnjs|gravatar|hotjar|segment\.(io|com)|mixpanel|plausible' "$f" | sort -fu | tr '\n' ' ')
+  [ -n "$m" ] && flag "$f mentions an outside company the user hasn't approved: $m"
+  m=$(grep -oiE '(https?:)?//[a-z0-9.-]+\.[a-z]{2,}' "$f" | sed -E 's#^(https?:)?//##' | grep -viE "(^|\.)($ALLOWED)$" | sort -fu | tr '\n' ' ')
+  [ -n "$m" ] && flag "$f links to a domain not on the approved list: $m"
+done
+
 [ "$fail" -eq 0 ] && echo "Design check passed."
 exit "$fail"
