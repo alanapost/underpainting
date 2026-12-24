@@ -54,5 +54,17 @@ for f in $PAGES places.js work-session.js; do
   [ -n "$m" ] && flag "$f links to a domain not on the approved list: $m"
 done
 
+# T10 Style budget (DESIGN.md "Style reference"): distinct font sizes and hex colors per stylesheet may only go down.
+# When you merge styles down, lower the numbers here in the same commit. Never raise them without a DESIGN.md change.
+budget() { # file  max-font-sizes  max-colors  css
+  local n c
+  n=$(grep -oE 'font-size:[^;}]+' <<<"$4" | sort -u | wc -l)
+  c=$(perl -pe 's/url\("data:[^"]*"\)//g' <<<"$4" | grep -oiE '#[0-9a-f]{3,6}\b' | tr 'A-F' 'a-f' | sort -u | wc -l)
+  [ "$n" -gt "$2" ] && flag "$1 uses $n font sizes (budget $2): reuse a size from DESIGN.md Style reference"
+  [ "$c" -gt "$3" ] && flag "$1 uses $c colors (budget $3): reuse a color from DESIGN.md Style reference"
+}
+budget index.html 13 23 "$(perl -0ne 'print $1 while /<style\b[^>]*>(.*?)<\/style>/gis' index.html)"
+budget members/style.css 12 28 "$(cat members/style.css)"
+
 [ "$fail" -eq 0 ] && echo "Design check passed."
 exit "$fail"

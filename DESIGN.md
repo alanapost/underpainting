@@ -29,7 +29,33 @@ Run before pushing a page change. **Auto** = `bash scripts/design-check.sh` (als
 | T6 | No rows of identical bordered boxes; at most two type styles; spacing feels even. | Look |
 | T7 | No emoji; any icon is monochrome and does a job. | Auto (emoji) + Look |
 | T8 | Exactly one primary button in view at a time. | Look |
+| T10 | Style budget: the number of different font sizes and hex colors in each stylesheet may only go down. A new page uses the parts in "Style reference" below; a new size or color must replace one, not add one. | Auto |
 | T9 | No unapproved outside company: no Google or other ad-company names, links or scripts, and every outside link is on the approved list in `scripts/design-check.sh`. | Auto |
+
+## Style reference
+
+The small set of styles every page is built from. Check a design against this list before building; if a page seems to need something new, change this list first (and say why).
+
+**Status:** the parts are Live (home page and members page, verified 2026-12-24 by screenshots). The token set is Planned: the two stylesheets still carry older sizes and colors; T10 stops them growing while they are merged down to this set.
+
+**Spacing** (only these): s1 .5rem · s2 1rem · s3 1.5rem · s4 2.5rem · s5 4rem · s6 6rem. Line to its own link: s3. Between groups: s4. Before the one button: s5. Section padding: s5–s6.
+
+**Type** (two faces: Cormorant Garamond for headings, Source Serif 4 for text):
+- Display: home wordmark `clamp(3.4rem, 11vw, 8.5rem)`; page title `clamp(2.8rem, 7vw, 5rem)`.
+- Section heading: `clamp(1.9rem, 3.2vw, 2.6rem)`.
+- Group heading: 1.35rem.
+- Text: 18px. Small: 16px. Fine print and notes under links: 15px.
+
+**Colors:** ground `#f2ece1`, ink `#2a221d`, muted `#6b5b4d`, accent `#7c3f25`, line `#ddd1bf`; on the picture: dark `#17110e`, cream `#f6efe4`, cream muted `#e9ddcf`; live green `#7fd18b` (studio time open, nothing else).
+
+**Parts:**
+- Picture band: dark first screen with the under-layer picture and a left-to-right wash; menu on top.
+- Top pattern: a line, its link right under it, a gap, then one button. Several lines stack as pairs. Exactly one button.
+- Row: heading left, text and links right; thin rule between rows.
+- Account group: group heading left, actions right; each action names what it does and where it opens.
+- Text link: bold, with an arrow in front. Button: cream on the picture, accent elsewhere.
+- Hover and keyboard focus: the charcoal sweep behind the link. No underline change, no motion.
+- Live dot: green, only while studio time is open. Open-now pill: bottom of the window, only while studio time is open.
 
 ## Known exceptions
 
