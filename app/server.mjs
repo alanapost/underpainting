@@ -4,6 +4,7 @@ import { timingSafeEqual, createHmac } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { connect as tlsConnect } from "node:tls";
 import { stripeHook } from "./plan-changes.mjs";
+import { closeAccount } from "./close-account.mjs";
 
 // Underpainting members app: signs members in through Pocket ID and serves their page.
 // Plain Node 20+ with no dependencies: `node app/server.mjs` (PORT, default 8000). No database. Settings come from env vars:
@@ -16,6 +17,7 @@ import { stripeHook } from "./plan-changes.mjs";
 //   TYMESLOT_WEBHOOK_TOKEN  optional; token set on Tymeslot's webhook to POST /hooks/tymeslot
 //   STRIPE_WEBHOOK_SECRET   optional; signing secret (whsec_) of the Stripe webhook to POST /hooks/stripe
 //   OPENTODO_TOKEN          openTodo Agent key, limited to the underpainting club workspace: membership changes become tasks
+//   STRIPE_CLOSE_KEY, POCKET_ID_API_KEY  optional; let POST /account/close end a member's payment and login (see app/close-account.mjs)
 //   OPENTODO_URL, OPENTODO_PROJECT, OPENTODO_SECTION  optional; default plan.underpainting.club, project "underpainting club", section Now
 //   DATA_DIR (default /data; a Fly volume) holds bookings.json
 //   SESSIONS_PER_MONTH (default 2)
@@ -433,6 +435,7 @@ function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, te
 }
 export const mail = { send: smtpSend };
 
+const onClose = closeAccount({ baseUrl: BASE_URL, issuer: ISSUER, env: process.env, mail, dataDir: DATA_DIR, adminGroup: G_ADMIN });
 const onStripe = stripeHook({ dataDir: DATA_DIR, env: process.env, mail, groups: { community: G_COMMUNITY, one: G_ONE } });
 
 const SITE = process.env.SITE_URL ?? "https://underpainting.club";
@@ -702,6 +705,7 @@ export async function handler(req) {
   const s = await unseal(getCookie(req, COOKIE));
   if (!s || s.exp < Date.now()) return redirect(`/login?next=${encodeURIComponent(pathname)}`);
   if (!isMember(s)) return notMember(s);
+  if (pathname === "/account/close" && req.method === "POST") return onClose(req, s, setCookie(COOKIE, "", 0));
   if (pathname === "/" || pathname === "/work-session") return home(s);
   if (pathname === "/one-on-one") return hasOne(s) ? oneOnOne(s, await myOnes(s)) : redirect("/");
   if (pathname === "/host") return isAdmin(s) ? host(s) : redirect("/");

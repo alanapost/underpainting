@@ -21,8 +21,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 const PLANS = { 1500: { name: "Community", one: false }, 15000: { name: "Community + 1:1", one: true } };
 const plan = (price) => PLANS[price?.unit_amount] ?? { name: `the plan at ${((price?.unit_amount ?? 0) / 100).toFixed(2)} a month`, one: false };
 
+export const CLOSED_BY_MEMBER = "Closed by the member in the members app";
 const TZ = "America/Los_Angeles";
 const day = (sec) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(sec * 1000));
+export { day, nice, stripeCustomer, POCKET, RUNBOOK };
 const nice = (sec) => new Date(sec * 1000).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" });
 
 const POCKET = "https://login.underpainting.club";
@@ -76,6 +78,7 @@ export function taskFor(event, who, groups) {
   }
 
   if (event.type === "customer.subscription.deleted") {
+    if (o.cancellation_details?.comment === CLOSED_BY_MEMBER) return null; // the close-account route made its own task
     const ended = o.ended_at ?? o.canceled_at ?? now;
     return cancel(o.id, o.customer, who(o.customer), plan(o.items?.data?.[0]?.price), ended, true);
   }
@@ -167,28 +170,33 @@ export function stripeHook({ dataDir, env, mail, groups }) {
 
     const task = taskFor(event, who, groups);
     if (!task) return new Response("ok");
-    const cfg = { url: env.OPENTODO_URL ?? "https://plan.underpainting.club", token: env.OPENTODO_TOKEN,
-      project: env.OPENTODO_PROJECT ?? "b8f3f737-f1a5-4dab-8636-276318313f07", section: env.OPENTODO_SECTION ?? "dcdc932f-ec47-892d-b11c-eb3f304e87a8" };
-    const pending = await loadJson(dataDir, "stripe-pending.json");
-    try {
-      if (!cfg.token) throw new Error("OPENTODO_TOKEN not set");
-      await createTask(task, cfg);
-      if (pending[task.key]) { delete pending[task.key]; await saveJson(dataDir, "stripe-pending.json", pending); }
-      return new Response("ok");
-    } catch (e) {
-      console.error("stripe hook: task not created", task.key, e.message);
-      if (!pending[task.key]) {
-        const text = [`openTodo didn't take this task (${e.message}). Stripe will send it again for up to three days, and the task appears by itself once openTodo answers. If it isn't in your backlog tomorrow, add it by hand:`, "",
-          `${task.title} (due ${task.due})`, "", task.description, "", ...task.steps.map((s) => `- ${s.title}: ${s.note.replace(/\n+/g, " ")}`)].join("\n");
-        try {
-          await mail.send({ host: env.SMTP_HOST ?? "smtp.fastmail.com", user: env.SMTP_USER, pass: env.SMTP_PASS,
-            from: env.MAIL_FROM ?? "notify@underpainting.club", to: env.MAIL_TO ?? "hello@underpainting.club",
-            subject: `Membership change needs a task: ${task.title}`, text });
-          pending[task.key] = Date.now();
-          await saveJson(dataDir, "stripe-pending.json", pending);
-        } catch (m) { console.error("stripe hook: fallback email failed", m.message); }
-      }
-      return new Response("try again", { status: 503 });
-    }
+    return (await deliver(task, { dataDir, env, mail })) ? new Response("ok") : new Response("try again", { status: 503 });
   };
+}
+
+// Adds the task to openTodo. If that fails: one email to MAIL_TO with the whole task (once per key), and false.
+export async function deliver(task, { dataDir, env, mail }) {
+  const cfg = { url: env.OPENTODO_URL ?? "https://plan.underpainting.club", token: env.OPENTODO_TOKEN,
+    project: env.OPENTODO_PROJECT ?? "b8f3f737-f1a5-4dab-8636-276318313f07", section: env.OPENTODO_SECTION ?? "dcdc932f-ec47-892d-b11c-eb3f304e87a8" };
+  const pending = await loadJson(dataDir, "stripe-pending.json");
+  try {
+    if (!cfg.token) throw new Error("OPENTODO_TOKEN not set");
+    await createTask(task, cfg);
+    if (pending[task.key]) { delete pending[task.key]; await saveJson(dataDir, "stripe-pending.json", pending); }
+    return true;
+  } catch (e) {
+    console.error("task not created", task.key, e.message);
+    if (!pending[task.key]) {
+      const text = [`openTodo didn't take this task (${e.message}). ${task.retry ?? "Stripe will send it again for up to three days, and the task appears by itself once openTodo answers."} If it isn't in your backlog tomorrow, add it by hand:`, "",
+        `${task.title} (due ${task.due})`, "", task.description, "", ...task.steps.map((st) => `- ${st.title}: ${st.note.replace(/\n+/g, " ")}`)].join("\n");
+      try {
+        await mail.send({ host: env.SMTP_HOST ?? "smtp.fastmail.com", user: env.SMTP_USER, pass: env.SMTP_PASS,
+          from: env.MAIL_FROM ?? "notify@underpainting.club", to: env.MAIL_TO ?? "hello@underpainting.club",
+          subject: `${task.subject ?? "Membership change needs a task"}: ${task.title}`, text });
+        pending[task.key] = Date.now();
+        await saveJson(dataDir, "stripe-pending.json", pending);
+      } catch (m) { console.error("fallback email failed", m.message); }
+    }
+    return false;
+  }
 }

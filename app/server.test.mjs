@@ -333,3 +333,70 @@ test("Stripe changes become one openTodo task each, dated when access must chang
     delete process.env.STRIPE_WEBHOOK_SECRET; delete process.env.OPENTODO_TOKEN; delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
   }
 });
+
+test("Close my account: ends Stripe, turns off the login, one task with what's left; only for yourself", async () => {
+  const { mail } = await import("./server.mjs");
+  process.env.STRIPE_CLOSE_KEY = "rk_test"; process.env.POCKET_ID_API_KEY = "pid_test"; process.env.OPENTODO_TOKEN = "ot_agent";
+  mail.send = async () => {};
+  const calls = []; let pocketFails = false;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const u = String(input), m = init.method ?? "GET";
+    calls.push({ u, m, body: init.body, headers: init.headers });
+    const j = (o, status = 200) => new Response(JSON.stringify(o), { status });
+    if (u.startsWith("https://api.stripe.com/v1/customers?email=")) return j({ data: [{ id: "cus_7" }] });
+    if (u.startsWith("https://api.stripe.com/v1/subscriptions?customer=cus_7")) return j({ data: [
+      { id: "sub_live", status: "active", items: { data: [{ price: { unit_amount: 15000 }, current_period_start: Math.floor(Date.now() / 1000) - 10 * 86400, current_period_end: Math.floor(Date.now() / 1000) + 20 * 86400 }] } },
+      { id: "sub_old", status: "canceled", items: { data: [] } }] });
+    if (u === "https://api.stripe.com/v1/subscriptions/sub_live" && m === "DELETE") return j({ id: "sub_live", status: "canceled" });
+    if (u === "https://idp.test/api/users/u1" && m === "PATCH") return pocketFails ? j({ error: "forbidden" }, 403) : j({ id: "u1", disabled: true });
+    if (u.startsWith("https://plan.underpainting.club/")) return j({ id: "t" + calls.length }, 201);
+    return realFetch(input, init);
+  };
+  const close = (c, { origin = "https://members.test", confirm = "close" } = {}) => handler(new Request("https://members.test/account/close", {
+    method: "POST", headers: { cookie: c, origin, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ confirm, email: "someone@else.test" }),
+  }));
+  try {
+    groups = ["one-on-one"];
+    const c = await signIn();
+    calls.length = 0;
+    assert((await close(c, { origin: "https://evil.test" })).status === 403, "other origin refused");
+    assert((await close(c, { confirm: "" })).status === 400, "needs confirm");
+    assert(calls.length === 0, "nothing happened before confirm");
+
+    let r = await close(c);
+    const out = await r.json();
+    assert(r.status === 200 && out.payment === "ended" && out.login === "off", "result " + JSON.stringify(out));
+    assert(r.headers.getSetCookie().some((x) => x.startsWith("up_session=;")), "signed out");
+    assert(calls[0].u.includes("email=m%40test") && !calls.some((x) => x.u.includes("someone")), "only the session's own email");
+    const del = calls.find((x) => x.m === "DELETE");
+    assert(del.u.endsWith("sub_live") && String(del.body).includes("cancellation_details"), "only the live subscription, marked as closed by member");
+    assert(calls.find((x) => x.m === "PATCH").headers["x-api-key"] === "pid_test", "Pocket ID key used");
+    const tasks = calls.filter((x) => x.u.startsWith("https://plan.underpainting.club/")).map((x) => JSON.parse(x.body));
+    assert(tasks[0].title.startsWith("Clear data for Sam (m@test): account closed") && tasks[0].priority === 1, "task " + tasks[0].title);
+    assert(tasks.some((t) => t.title.startsWith("Decide on a refund for Sam (m@test)'s 20 unused days")), "refund step");
+    assert(tasks.some((t) => t.title.includes("in the chat")) && tasks.some((t) => t.title.includes("1:1 bookings")), "data steps");
+
+    // A failed step lands on the task as still open
+    calls.length = 0; pocketFails = true;
+    const c2 = await signIn();
+    calls.length = 0;
+    const out2 = await (await close(c2)).json();
+    const t2 = calls.filter((x) => x.u.startsWith("https://plan.underpainting.club/")).map((x) => JSON.parse(x.body));
+    assert(out2.login === "failed" && t2[0].description.includes("**Still open, because it failed here:** Turn off") && t2[1].title.startsWith("Turn off Sam (m@test)'s login"), "open step first");
+
+    // Admins can't close themselves here
+    groups = ["admin"];
+    const c3 = await signIn();
+    assert((await close(c3)).status === 400, "admin refused");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.STRIPE_CLOSE_KEY; delete process.env.POCKET_ID_API_KEY; delete process.env.OPENTODO_TOKEN;
+  }
+});
+
+test("Stripe deletion done by Close my account makes no second task", async () => {
+  const { taskFor } = await import("./plan-changes.mjs");
+  const ev = { type: "customer.subscription.deleted", created: 1, data: { object: { id: "s", customer: "c", ended_at: 1, cancellation_details: { comment: "Closed by the member in the members app" }, items: { data: [] } } } };
+  assert(taskFor(ev, () => "x", { community: "community", one: "one-on-one" }) === null, "skipped");
+});
