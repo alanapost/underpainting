@@ -8,6 +8,10 @@ Sources: the user's own design feedback (2026-11-08 onward) and section 4 of "Th
 
 The Design Lead (a hat Claude wears; see AGENTS.md) owns this file and every visual change. Each change is checked against the principles, the Style reference and the history below, and this file is updated in the same commit when a rule changes. Goal: one small, consistent set of parts that makes new pages easy.
 
+**Design goals:** calm and spacious, one picture that shows a real under-layer, fewer elements each spaced well, one button per view, text links for the rest, two typefaces, no card grids, at most one moving thing per page, nothing from ad-funded companies. **History:** the owner's design feedback and the reasons behind these rules are in the decision log (DECISIONS.md, private operating repo) and project memory ("feedback-members-design", "members-page-jobs"). Read them before changing a rule.
+
+**Keeping this file current:** add, change, or remove a rule here in the same commit as the page change that needs it. Test T11 flags a commit that changes CSS without touching this file.
+
 ## Principles
 
 1. **Every visual move has a reason.** A border, gradient, animation or extra style must show state or hierarchy. "It looked too plain" is not a reason. Calm and plain is the goal.

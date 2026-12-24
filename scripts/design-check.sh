@@ -66,5 +66,15 @@ budget() { # file  max-font-sizes  max-colors  css
 budget index.html 13 23 "$(perl -0ne 'print $1 while /<style\b[^>]*>(.*?)<\/style>/gis' index.html)"
 budget members/style.css 12 28 "$(cat members/style.css)"
 
+# T11 Style guide stays current (user, 2026-12-24): a commit that adds or changes CSS rules must also change DESIGN.md,
+# or say in its message why no rule changed ("design: no rule change, <reason>"). Checks the last commit only.
+if git rev-parse -q --verify HEAD~1 >/dev/null 2>&1; then
+  changed=$(git diff --name-only HEAD~1 HEAD)
+  css_added=$(git diff -U0 HEAD~1 HEAD -- index.html members/style.css | grep -E '^\+[^+].*[a-z-]+:[^;{}]+;.*\}' | head -1)
+  if [ -n "$css_added" ] && ! grep -qx 'DESIGN.md' <<<"$changed" && ! git log -1 --format=%B | grep -qi 'design: no rule change'; then
+    flag "last commit changes CSS but not DESIGN.md: update the Style reference, or add 'design: no rule change, <reason>' to the commit message"
+  fi
+fi
+
 [ "$fail" -eq 0 ] && echo "Design check passed."
 exit "$fail"

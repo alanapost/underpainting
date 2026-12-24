@@ -4,11 +4,13 @@ name: Design check
 on:
   push:
     branches: [main]
-    paths: ["**.html", "places.js", "work-session.js", "scripts/design-check.sh"]
+    paths: ["**.html", "places.js", "work-session.js", "members/style.css", "DESIGN.md", "scripts/design-check.sh"]
   workflow_dispatch:
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - run: bash scripts/design-check.sh
