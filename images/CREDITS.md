@@ -18,3 +18,4 @@ Old files stay in the public git history after a swap.
 ## Influences page (/influences/)
 
 - influences/bauer-parrot.mp4 and bauer-parrot.jpg: Ferdinand Bauer's pencil field sketch of a parrot changing into his finished painting. Animation by the State Library of NSW DX Lab ("Painting by Numbers", https://dxlab.sl.nsw.gov.au/blog/building-painting-by-numbers-2/), licensed CC BY 4.0 (the Library's terms: content it creates is CC BY 4.0 unless stated otherwise; checked by the owner 2026-12-24). Bauer's own work is public domain. Converted from the Library's GIF (16 MB) to MP4 (137 KB); the poster is a middle frame.
+- influences/thought-forms-gounod.jpg, thought-forms-colours.jpg: plates from Annie Besant and C. W. Leadbeater, Thought-Forms (1901), public domain; scans from Project Gutenberg ebook 16269 (https://www.gutenberg.org/ebooks/16269). Colour key cropped to the swatches; all resized.
