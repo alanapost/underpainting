@@ -22,6 +22,7 @@ import { connect as tlsConnect } from "node:tls";
 //   SMTP_HOST (default smtp.fastmail.com, port 465), MAIL_FROM (default notify@underpainting.club), MAIL_TO (default hello@underpainting.club)
 //   SITE_URL (default https://underpainting.club) where the form lives
 //   COMING_SHOW_FROM (default 5) smallest "people planning to attend" number shown on the public site
+//   INVITES_PER_DAY (default 20) cap on work-session calendar invites emailed per day; MAIL_ORGANIZER (default hello@)
 //   GROUP_COMMUNITY (default "community"), GROUP_ONE_ON_ONE (default "one-on-one"), GROUP_ADMIN (default "admin")
 
 const env = (k, d) => {
@@ -439,7 +440,7 @@ async function serveStatic(path) {
 
 // ---------- public free access form (POST from underpainting.club/free-access/, emailed to hello@) ----------
 // Minimal SMTP over TLS (port 465, AUTH PLAIN). No dependencies; one message per connection.
-function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, text, tls = {} }) {
+function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, text, mime, tls = {} }) {
   return new Promise((resolve, reject) => {
     const sock = tlsConnect({ host, port, servername: host, ...tls });
     sock.setTimeout(15000, () => sock.destroy(new Error("SMTP timeout")));
@@ -461,12 +462,14 @@ function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, te
       if (!ok.includes(code)) throw new Error(`SMTP ${code} after ${line === null ? "connect" : line.split(" ")[0]}`);
     };
     const hdr = (v) => /^[\x20-\x7e]*$/.test(v) ? v : `=?UTF-8?B?${Buffer.from(v).toString("base64")}?=`;
-    const body = Buffer.from(text.replace(/\r?\n/g, "\r\n")).toString("base64").replace(/.{76}/g, "$&\r\n");
+    const b64 = (t) => Buffer.from(t.replace(/\r?\n/g, "\r\n")).toString("base64").replace(/.{76}/g, "$&\r\n");
+    // mime: { type, body } for a ready-made multipart body (calendar invites); otherwise plain text.
+    const body = mime ? mime.body : b64(text);
     const msg = [
       `From: Underpainting <${from}>`, `To: ${to}`, ...(replyTo ? [`Reply-To: ${replyTo}`] : []),
       `Subject: ${hdr(subject)}`, `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
       `Message-ID: <${randomStr()}@${from.split("@")[1]}>`, "MIME-Version: 1.0",
-      "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64", "", body,
+      ...(mime ? [`Content-Type: ${mime.type}`] : ["Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64"]), "", body,
     ].join("\r\n");
     (async () => {
       await step(null, [220]);
@@ -617,6 +620,103 @@ function wsJoin() {
   <a href="${SITE}/#work-session">About the work session</a></div></section>`, null);
 }
 
+// ---------- calendar invite by email (public form on the home page) ----------
+// Sends one calendar invitation that mail apps show with "add to calendar". The address is used to send it and
+// is not stored. Limits: 3 an hour per IP, 1 a day per address (kept only as a hash in memory), INVITES_PER_DAY overall.
+const INVITES_PER_DAY = Number(process.env.INVITES_PER_DAY ?? 20);
+const ORGANIZER = process.env.MAIL_ORGANIZER ?? "hello@underpainting.club";
+let invitesToday = { day: "", n: 0, sent: new Set() };
+const ipInvites = new Map();
+const icsText = (t) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+// Fold at 75 bytes (RFC 5545), never inside a character.
+const icsFold = (line) => {
+  const out = []; let cur = "";
+  for (const ch of line) {
+    if (Buffer.byteLength(cur + ch) > 75) { out.push(cur); cur = " "; }
+    cur += ch;
+  }
+  out.push(cur); return out.join("\r\n");
+};
+const icsStamp = (t) => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+export const WS_AGENDA = [
+  "Say what you're working on, then work side by side for an hour. Free, and you can come any week.", "",
+  "First 15 minutes: how last week's one thing went, and what you're working on today.",
+  "Then an hour of work, side by side.",
+  "Then 5 minutes: everyone names one thing they'll do by next Wednesday.",
+  "The last 10 minutes are optional, for anyone who wants to talk something through.", "",
+  `Join: ${BASE_URL}/join (opens 10 minutes before the start)`,
+  `Say you're coming this week: ${process.env.SITE_URL ?? "https://underpainting.club"}/#work-session`,
+].join("\n");
+
+export function inviteIcs(to, now = Date.now()) {
+  const day = nextSession(now).key.replace(/-/g, "");
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Underpainting//Work session//EN", "CALSCALE:GREGORIAN", "METHOD:REQUEST",
+    "BEGIN:VTIMEZONE", "TZID:America/Los_Angeles",
+    "BEGIN:DAYLIGHT", "TZOFFSETFROM:-0800", "TZOFFSETTO:-0700", "TZNAME:PDT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT",
+    "BEGIN:STANDARD", "TZOFFSETFROM:-0700", "TZOFFSETTO:-0800", "TZNAME:PST", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD",
+    "END:VTIMEZONE", "BEGIN:VEVENT",
+    `UID:work-session-${day}-${randomStr().slice(0, 12)}@underpainting.club`, `DTSTAMP:${icsStamp(now)}`, "SEQUENCE:0",
+    `DTSTART;TZID=America/Los_Angeles:${day}T100000`, `DTEND;TZID=America/Los_Angeles:${day}T113000`, "RRULE:FREQ=WEEKLY;BYDAY=WE",
+    "SUMMARY:Underpainting work session", `LOCATION:${BASE_URL}/join`, `URL:${BASE_URL}/join`,
+    `DESCRIPTION:${icsText(WS_AGENDA)}`,
+    `ORGANIZER;CN=Underpainting:mailto:${ORGANIZER}`,
+    `ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=FALSE:mailto:${to}`,
+    "STATUS:CONFIRMED", "TRANSP:OPAQUE", "END:VEVENT", "END:VCALENDAR",
+  ].map(icsFold).join("\r\n") + "\r\n";
+}
+
+function inviteMime(to) {
+  const b = "up-" + randomStr().slice(0, 16), a = "upa-" + randomStr().slice(0, 16);
+  const b64 = (t) => Buffer.from(t.replace(/\r?\n/g, "\r\n")).toString("base64").replace(/.{76}/g, "$&\r\n");
+  const ics = inviteIcs(to);
+  const text = `Here's the weekly work session for your calendar: Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern).\n\n${WS_AGENDA}\n\nIf the invite doesn't show up as an event, open the attached invite.ics.\n\nYour address was used only to send this email. It isn't kept or added to any list. To stop, delete the event from your calendar.`;
+  return {
+    type: `multipart/mixed; boundary="${b}"`,
+    body: [
+      `--${b}`, `Content-Type: multipart/alternative; boundary="${a}"`, "",
+      `--${a}`, "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64", "", b64(text),
+      `--${a}`, 'Content-Type: text/calendar; charset=utf-8; method=REQUEST', "Content-Transfer-Encoding: base64", "", b64(ics),
+      `--${a}--`,
+      `--${b}`, 'Content-Type: application/ics; name="invite.ics"', 'Content-Disposition: attachment; filename="invite.ics"', "Content-Transfer-Encoding: base64", "", b64(ics),
+      `--${b}--`, "",
+    ].join("\r\n"),
+  };
+}
+
+async function wsInvite(req) {
+  const json = (req.headers.get("accept") ?? "").includes("application/json");
+  const done = (result, status = 200) => json
+    ? new Response(JSON.stringify({ result }), { status, headers: { "content-type": "application/json", ...cors() } })
+    : new Response(null, { status: 303, headers: { location: `${SITE}/?invite=${result}#work-session` } });
+  const origin = req.headers.get("origin");
+  if (origin && origin !== SITE && origin !== BASE_URL) return new Response("no", { status: 403 });
+  let f;
+  try { f = await req.formData(); } catch { return done("error", 400); }
+  if (String(f.get("website") ?? "")) return done("sent"); // honeypot
+  const to = String(f.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  if (!/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/.test(to)) return done("bad-email", 400);
+  const ip = req.headers.get("fly-client-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
+  const recent = (ipInvites.get(ip) ?? []).filter((t) => Date.now() - t < 3600e3);
+  const today = new Date().toISOString().slice(0, 10);
+  if (invitesToday.day !== today) invitesToday = { day: today, n: 0, sent: new Set() };
+  const h = createHmac("sha256", env("SESSION_SECRET")).update(to).digest("hex");
+  if (invitesToday.sent.has(h)) return done("sent"); // already sent today; don't send again or say so
+  if (recent.length >= 3 || invitesToday.n >= INVITES_PER_DAY) return done("busy", 429);
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) { console.error("invite: SMTP_USER/SMTP_PASS not set"); return done("error", 503); }
+  recent.push(Date.now()); ipInvites.set(ip, recent); if (ipInvites.size > 5000) ipInvites.clear();
+  invitesToday.n++; invitesToday.sent.add(h);
+  try {
+    await mail.send({
+      host: process.env.SMTP_HOST ?? "smtp.fastmail.com", user: process.env.SMTP_USER, pass: process.env.SMTP_PASS,
+      from: process.env.MAIL_FROM ?? "notify@underpainting.club", to, replyTo: ORGANIZER,
+      subject: "Underpainting work session: Wednesdays, 10am Pacific", mime: inviteMime(to),
+    });
+  } catch (e) { console.error("invite: send failed", e.message); invitesToday.sent.delete(h); return done("error", 502); }
+  console.log(`invite: sent (${invitesToday.n} today)`); // no address in logs
+  return done("sent");
+}
+
 // ---------- router ----------
 export { safeNext };
 export async function handler(req) {
@@ -630,6 +730,7 @@ export async function handler(req) {
   if (pathname === "/work-session/status") return wsStatus(req);
   if (pathname === "/work-session/coming" && req.method === "POST") return wsComing(req, false);
   if (pathname === "/work-session/not-coming" && req.method === "POST") return wsComing(req, true);
+  if (pathname === "/work-session/invite" && req.method === "POST") return wsInvite(req);
   if (pathname === "/join") return wsJoin();
   const file = await serveStatic(pathname);
   if (file) return file;

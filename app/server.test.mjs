@@ -91,7 +91,9 @@ test("signed-in non-member gets the membership page", async () => {
 test("tampered cookie is rejected", async () => {
   groups = ["community"];
   const c = await signIn();
-  const bad = c.replace(/.$/, (ch) => (ch === "A" ? "B" : "A"));
+  // Change a middle character of the signature: the last base64 character can carry padding bits only.
+  const i = c.length - 10;
+  const bad = c.slice(0, i) + (c[i] === "A" ? "B" : "A") + c.slice(i + 1);
   const r = await handler(new Request("https://members.test/", { headers: { cookie: bad } }));
   assert(r.status === 302, "redirect to login");
 });
@@ -221,4 +223,31 @@ test("work session: count is hidden below 5, one per visitor, undo works, room o
   const join = await handler(new Request("https://members.test/join"));
   const ok = join.status === 302 ? join.headers.get("location") === "https://example.daily.co/ws-test" : (await join.text()).includes("isn’t open yet");
   assert(ok, "join page");
+});
+
+test("calendar invite by email: real invitation, not stored, limits", async () => {
+  const { mail, inviteIcs } = await import("./server.mjs");
+  const sent = [];
+  mail.send = async (m) => { sent.push(m); };
+  process.env.SMTP_USER = "u@test"; process.env.SMTP_PASS = "p";
+  const post = (email, ip, extra = {}) => handler(new Request("https://members.test/work-session/invite", {
+    method: "POST", headers: { accept: "application/json", origin: "https://underpainting.club", "content-type": "application/x-www-form-urlencoded", "fly-client-ip": ip },
+    body: new URLSearchParams({ email, ...extra }),
+  }));
+  let j = await (await post("Pat@Example.com", "7.7.7.1")).json();
+  assert(j.result === "sent" && sent.length === 1 && sent[0].to === "pat@example.com", "sent " + JSON.stringify(j));
+  assert(sent[0].mime.type.startsWith("multipart/mixed") && sent[0].mime.body.includes("text/calendar; charset=utf-8; method=REQUEST"), "calendar part");
+  const ics = inviteIcs("pat@example.com", Date.parse("2026-12-29T20:00:00Z"));
+  const flat = ics.replace(/\r\n /g, "");
+  assert(flat.includes("METHOD:REQUEST") && flat.includes("DTSTART;TZID=America/Los_Angeles:20261230T100000") && flat.includes("LOCATION:https://members.test/join") && flat.includes("mailto:pat@example.com"), "ics fields");
+  assert(ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75), "folded lines");
+  j = await (await post("pat@example.com", "7.7.7.2")).json();
+  assert(j.result === "sent" && sent.length === 1, "same address twice a day: not sent again");
+  j = await (await post("x@y.test", "7.7.7.3", { website: "bot" })).json();
+  assert(sent.length === 1, "honeypot");
+  assert((await post("not-an-email", "7.7.7.4")).status === 400, "bad email");
+  assert((await post("a@b.test, c@d.test", "7.7.7.4")).status === 400, "no lists of addresses");
+  for (let i = 0; i < 3; i++) await post(`p${i}@q.test`, "7.7.7.5");
+  assert((await post("p9@q.test", "7.7.7.5")).status === 429, "4th from one IP in an hour is limited");
+  delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
 });
