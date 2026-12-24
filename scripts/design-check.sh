@@ -65,7 +65,7 @@ for f in $PAGES; do
   grep -q '<header class="top' "$f" || flag "$f has no shared top menu (copy header.top from index.html)"
   grep -q 'class="hero' "$f" || flag "$f has no picture band (copy the .hero band from index.html; inner pages use .hero.band)"
   for l in 'Studio time' 'Prices' 'Questions' 'Member login'; do grep -q ">$l<" "$f" || flag "$f menu is missing \"$l\""; done
-  [ "$f" != index.html ] && grep -q 'class="under"' "$f" && flag "$f uses the layered brand mark; pages use the plain wordmark (the layered one is for brand/ only; index.html keeps a hidden copy)"
+  [ "$f" != index.html ] && grep -q 'class="under"' "$f" && flag "$f uses the layered mark; pages use the plain wordmark (the layered one is an unused leftover from the redesign previews; index.html keeps a hidden copy)"
 done
 
 # T10 Style budget (DESIGN.md "Style reference"): distinct font sizes and hex colors per stylesheet may only go down.
