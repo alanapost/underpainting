@@ -1,0 +1,18 @@
+name: Link check
+# Weekly: every outside link on the site and in the members app works and goes to the right place.
+# A failure emails the repo owner (GitHub's default for failed scheduled runs).
+on:
+  schedule:
+    - cron: "0 15 * * 1"   # Mondays 7am Pacific (15:00 UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "free-access/**", "app/links.mjs", "scripts/link-check.mjs"]
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node scripts/link-check.mjs

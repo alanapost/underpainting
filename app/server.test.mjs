@@ -415,3 +415,20 @@ test("members page: menu matches the page; host start is for admins only", async
   const h2 = await handler(new Request("https://members.test/host/studio-time", { headers: { cookie: a } }));
   assert(h2.status === 302 && h2.headers.get("location").includes("ws-test?t=tok123"), "admin gets a fresh host link");
 });
+
+import { LINKS } from "./links.mjs";
+test("every outside link on member pages comes from app/links.mjs (or is a room or the public site)", async () => {
+  const ok = (u) => Object.values(LINKS).includes(u) || u.startsWith("https://underpainting.club") ||
+    [process.env.ROOM_WORK_SESSION, process.env.ROOM_ONE_TO_ONE].some((r) => u.startsWith(r)) || u.startsWith("https://book.test/r/");
+  for (const g of ["community", "one-on-one", "admin"]) {
+    groups = [g];
+    const c = await signIn();
+    for (const path of ["/", "/one-on-one", "/join"]) {
+      const r = await handler(new Request("https://members.test" + path, { headers: { cookie: c } }));
+      if (r.status !== 200) continue;
+      const html = await r.text();
+      const bad = [...html.matchAll(/href="((?:https?:|mailto:)[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&")).filter((u) => !ok(u));
+      assert(bad.length === 0, `${g} ${path}: links not in app/links.mjs: ${bad.join(" ")}`);
+    }
+  }
+});

@@ -3,6 +3,7 @@ import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { timingSafeEqual, createHmac } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { connect as tlsConnect } from "node:tls";
+import { LINKS } from "./links.mjs";
 import { stripeHook } from "./plan-changes.mjs";
 import { closeAccount } from "./close-account.mjs";
 
@@ -151,13 +152,7 @@ const redirect = (to) => new Response(null, { status: 302, headers: { location: 
 const isMember = (s) => s.groups.some((g) => [G_COMMUNITY, G_ONE, G_ADMIN].includes(g));
 const hasOne = (s) => s.groups.some((g) => [G_ONE, G_ADMIN].includes(g));
 
-const LINKS = {
-  plan: "https://plan.underpainting.club",
-  chat: "https://chat.underpainting.club",
-  book: "https://book.underpainting.club/paint/one-on-one",
-  billing: "https://billing.stripe.com/p/login/3cIfZga4H9mp8Fwaj28Ra00",
-  contact: "mailto:hello@underpainting.club?subject=Member%20question",
-};
+
 
 function page(title, body, s, status = 200, scripts = "", bodyClass = "") {
   const right = s && isMember(s) && bodyClass !== "full" ? memberNav(s) : s ? `<a class="back" href="/logout">Sign out</a>` : "";
@@ -300,8 +295,8 @@ async function home(s) {
         <div class="gbody">
           <p class="muted">Each link opens that tool’s own settings page.</p>
           <ul>
-            <li><a href="${ISSUER}/settings/account">Sign-in and passkeys</a><span>Opens your Underpainting sign-in page</span></li>
-            <li><a href="${LINKS.chat}/account/preferences">Chat notifications</a><span>Opens the chat’s settings</span></li>
+            <li><a href="${LINKS.signIn}">Sign-in and passkeys</a><span>Opens your Underpainting sign-in page</span></li>
+            <li><a href="${LINKS.chatSettings}">Chat notifications</a><span>Opens the chat’s settings</span></li>
 ${one ? `            <li><span class="plain">Manage your 1:1s</span><span>Change the time or cancel from the link in your booking email</span></li>\n` : ""}          </ul>
         </div>
       </div>
@@ -309,7 +304,7 @@ ${one ? `            <li><span class="plain">Manage your 1:1s</span><span>Change
         <h3>Close your account</h3>
         <div class="gbody">
           <ul>
-            <li><a href="mailto:hello@underpainting.club?subject=Please%20close%20my%20account">Ask by email</a><span>I remove you from every tool and confirm by email</span></li>
+            <li><a href="${LINKS.close}">Ask by email</a><span>I remove you from every tool and confirm by email</span></li>
           </ul>
         </div>
       </div>
