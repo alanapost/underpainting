@@ -55,6 +55,8 @@ The small set of styles every page is built from. Check a design against this li
 - Account group: group heading left, actions right; each action names what it does and where it opens.
 - Text link: bold, with an arrow in front. Button: cream on the picture, accent elsewhere.
 - Hover and keyboard focus: the charcoal sweep behind the link. No underline change, no motion.
+- Icons (Live 2026-12-24, home footer background switch): Lucide only (lucide.dev, ISC license). Paste the SVG into the page; never load it from another site. Size 1em so it sits on the text line (`.icon`), color follows the text, stroke 2. An icon goes next to words, or has an `aria-label` when it stands alone. At most one icon per line. Never use an icon only to decorate.
+  - Planned, not built: `arrow-up-right` after a link that opens another tool (members page account links, "Opens your billing page on Stripe"); `calendar-plus` on "Add studio time to your calendar". Not planned: icons in menus or headings, or in place of the text-link arrow.
 - Live dot: green, only while studio time is open. Open-now pill: bottom of the window, only while studio time is open.
 
 ## Known exceptions
