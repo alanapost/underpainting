@@ -172,9 +172,10 @@ footer a { color: var(--muted); }
 .bgswap { position: absolute; right: var(--s2); bottom: var(--s2); z-index: 4; background: none; border: 0; padding: .4rem .5rem; font: 15px/1 'Source Serif 4', Georgia, serif; color: #e9ddcf; opacity: .6; cursor: pointer; }
 .bgswap:hover, .bgswap:focus-visible { opacity: 1; text-decoration: underline; }
 /* why: the X-ray fills the first screen; the wash keeps the left side dark for the text */
-.hero:not(.alt) .ground img { inset: 0; width: 100%; height: 100%; right: auto; top: 0; object-fit: cover; object-position: 50% 72%; transform: none; -webkit-mask: none; mask: none; filter: brightness(.85) saturate(1); }
-.hero:not(.alt) .ground::before { background: linear-gradient(90deg, rgba(23,17,14,.94) 0%, rgba(23,17,14,.78) 35%, rgba(23,17,14,.25) 70%, rgba(23,17,14,.1) 100%); }
-@media (max-width: 48rem) { .hero:not(.alt) .ground img { width: 100%; right: auto; top: 0; object-position: 80% 40%; filter: brightness(.7); } .hero:not(.alt) .ground::before { background: linear-gradient(180deg, rgba(23,17,14,.35) 0%, rgba(23,17,14,.8) 45%, rgba(23,17,14,.94) 100%); } }
+.ground img { inset: 0; width: 100%; height: 100%; right: auto; top: 0; object-fit: cover; object-position: 50% 72%; transform: none; -webkit-mask: none; mask: none; filter: brightness(.85) saturate(1); }
+.ground::before { background: linear-gradient(90deg, rgba(23,17,14,.94) 0%, rgba(23,17,14,.78) 35%, rgba(23,17,14,.25) 70%, rgba(23,17,14,.1) 100%); }
+@media (max-width: 48rem) { .ground img { width: 100%; right: auto; top: 0; object-position: 80% 40%; filter: brightness(.7); } .ground::before { background: linear-gradient(180deg, rgba(23,17,14,.35) 0%, rgba(23,17,14,.8) 45%, rgba(23,17,14,.94) 100%); } }
+.hero.alt .ground img { object-position: 50% 50%; }
 
 </style>
 </head>
@@ -213,7 +214,7 @@ footer a { color: var(--muted); }
     </div>
     <button class="bgswap" type="button" aria-pressed="false" hidden>Switch background</button>
     <script>/* why: lets the owner compare two backgrounds; remove once one is chosen */
-    (function(){var b=document.querySelector('.bgswap'),h=b.parentNode;b.hidden=false;b.addEventListener('click',function(){var on=h.classList.toggle('alt');b.setAttribute('aria-pressed',on);});})();</script>
+    (function(){var b=document.querySelector('.bgswap'),h=b.parentNode,i=h.querySelector('.ground img'),a=i.getAttribute('src'),w=a.replace('hero.jpg','hero-weave.jpg');b.hidden=false;b.addEventListener('click',function(){var on=h.classList.toggle('alt');i.src=on?w:a;b.setAttribute('aria-pressed',on);});})();</script>
   </section>
 
   <section class="get" id="get">

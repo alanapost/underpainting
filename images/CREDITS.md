@@ -10,3 +10,5 @@ One picture is used on the home page: `images/hero.jpg`. To change it, see OPS-R
 Rule: the picture must show a real under-layer (underpainting, X-ray, underdrawing), not a finished painting. Later: the owner's own photos and drawings, or work by artists they know, with written permission and a credit.
 
 Old files stay in the public git history after a swap.
+
+- hero-weave.jpg: a close crop of the same Klimt X-ray (Belvedere, Wien), tinted. Used only by the "Switch background" test on the home page (2026-12-24).
