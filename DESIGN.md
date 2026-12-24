@@ -50,6 +50,7 @@ The small set of styles every page is built from. Check a design against this li
 
 **Type** (two faces: Cormorant Garamond for headings, Source Serif 4 for text):
 - Display: home wordmark `clamp(3.4rem, 11vw, 8.5rem)`; page title `clamp(2.8rem, 7vw, 5rem)`.
+- Hero lede (two short sentences, one per line): `max(1.125rem, min(5.5vw, 1.5rem), min(2.6vw, 2rem))`, so each sentence stays on one line on phones, never smaller than text.
 - Section heading: `clamp(1.9rem, 3.2vw, 2.6rem)`.
 - Group heading: 1.35rem.
 - Text: 18px. Small: 16px. Fine print and notes under links: 15px.
