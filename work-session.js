@@ -40,23 +40,25 @@
       .then(function () { btn.disabled = false; });
   });
 
-  // Calendar invite by email
-  var inv = document.getElementById('invite'), note = document.getElementById('invite-status');
-  if (inv) inv.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var b = inv.querySelector('button'); b.disabled = true;
-    fetch(API + 'invite', { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(inv)) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        note.textContent = j.result === 'sent' ? 'Sent. Check your inbox, and your spam folder if it isn’t there in a few minutes.'
-          : j.result === 'bad-email' ? 'That email address doesn’t look right. Check it and try again.'
-          : j.result === 'busy' ? 'Too many invites just now. Try again in an hour, or download the calendar file.'
-          : 'The invite didn’t send. Try again later, or download the calendar file.';
-        note.hidden = false;
-        if (j.result === 'sent') inv.reset();
-      })
-      .catch(function () { note.textContent = 'The invite didn’t send. Try again later.'; note.hidden = false; })
-      .then(function () { b.disabled = false; });
+  // Calendar invite by email (any form with class "invite"; each has its own role=status line)
+  document.querySelectorAll('form.invite').forEach(function (inv) {
+    var note = inv.querySelector('[role=status]');
+    inv.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = inv.querySelector('button'); b.disabled = true;
+      fetch(API + 'invite', { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(inv)) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          note.textContent = j.result === 'sent' ? 'Sent. Check your inbox, and your spam folder if it isn’t there in a few minutes.'
+            : j.result === 'bad-email' ? 'That email address doesn’t look right. Check it and try again.'
+            : j.result === 'busy' ? 'Too many invites just now. Try again in an hour, or download the calendar file.'
+            : 'The invite didn’t send. Try again later, or download the calendar file.';
+          note.hidden = false;
+          if (j.result === 'sent') inv.reset();
+        })
+        .catch(function () { note.textContent = 'The invite didn’t send. Try again later.'; note.hidden = false; })
+        .then(function () { b.disabled = false; });
+    });
   });
 
   fetch(API + 'status', { credentials: 'include' })

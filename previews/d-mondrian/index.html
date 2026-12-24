@@ -108,7 +108,7 @@ h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.05; margin-bottom: va
 @media (min-width: 60rem) { .who .wrap, .faq .wrap, .privacy .wrap { display: grid; grid-template-columns: 5fr 6fr; gap: var(--s4); } .who h2, .faq h2, .privacy h2 { margin: 0; } }
 
 .tiers { display: grid; gap: var(--s4); }
-.tier { display: flex; flex-direction: column; gap: var(--s2); border-top: 1px solid var(--line); padding-top: var(--s4); }
+.tier { display: flex; flex-direction: column; gap: var(--s3); border-top: 1px solid var(--line); padding-top: var(--s4); }
 .tier h3 { font-size: 1.6rem; }
 .price { font-size: 2.6rem; line-height: 1; }
 .price small { font: 400 16px 'Source Serif 4', Georgia, serif; color: var(--muted); }
@@ -138,6 +138,11 @@ footer a { color: var(--muted); }
 .item .body > :first-child, .who .prose > :first-child { text-box: trim-start cap alphabetic; }
 .item .body > p:last-child, .who .prose > p:last-child { text-box: trim-end cap alphabetic; }
 .item .body, .who .prose { gap: var(--s2); }
+.invite.mini { margin-top: var(--s1); }
+.invite.mini label { font-size: 16px; }
+.invite.mini input[type=email] { flex-basis: 100%; }
+.invite.mini .btn { width: 100%; }
+.tier .muted { text-box: none; margin-top: -.3rem; }
 /* Mondrian option: the underpainting fills the first screen; dark text on its pale sky */
 .hero { background: #b9c0c4; color: var(--ink-on-sky); --ink-on-sky: #1c1a19; }
 .ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; top: 0; right: 0; transform: none; -webkit-mask-image: none; mask-image: none; filter: none; }
@@ -247,7 +252,15 @@ nav a.login { color: #4a4540; }
           <h3>Work session</h3>
           <p class="price">Free</p>
           <p class="muted">Add it to your calendar, come when you can.</p>
-          <a class="textlink" href="#work-session">Add it</a>
+          <form class="invite mini" method="post" action="https://members.underpainting.club/work-session/invite">
+            <label for="invite-email-2">Your email</label>
+            <div class="row">
+              <input id="invite-email-2" name="email" type="email" autocomplete="email" required>
+              <button class="btn ghost" type="submit">Email me the invite</button>
+            </div>
+            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p role="status" hidden></p>
+          </form>
         </div>
         <div class="tier">
           <h3>Community</h3>
@@ -362,23 +375,25 @@ document.querySelectorAll('[data-places]').forEach(function (el) {
       .then(function () { btn.disabled = false; });
   });
 
-  // Calendar invite by email
-  var inv = document.getElementById('invite'), note = document.getElementById('invite-status');
-  if (inv) inv.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var b = inv.querySelector('button'); b.disabled = true;
-    fetch(API + 'invite', { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(inv)) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        note.textContent = j.result === 'sent' ? 'Sent. Check your inbox, and your spam folder if it isn’t there in a few minutes.'
-          : j.result === 'bad-email' ? 'That email address doesn’t look right. Check it and try again.'
-          : j.result === 'busy' ? 'Too many invites just now. Try again in an hour, or download the calendar file.'
-          : 'The invite didn’t send. Try again later, or download the calendar file.';
-        note.hidden = false;
-        if (j.result === 'sent') inv.reset();
-      })
-      .catch(function () { note.textContent = 'The invite didn’t send. Try again later.'; note.hidden = false; })
-      .then(function () { b.disabled = false; });
+  // Calendar invite by email (any form with class "invite"; each has its own role=status line)
+  document.querySelectorAll('form.invite').forEach(function (inv) {
+    var note = inv.querySelector('[role=status]');
+    inv.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = inv.querySelector('button'); b.disabled = true;
+      fetch(API + 'invite', { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(inv)) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          note.textContent = j.result === 'sent' ? 'Sent. Check your inbox, and your spam folder if it isn’t there in a few minutes.'
+            : j.result === 'bad-email' ? 'That email address doesn’t look right. Check it and try again.'
+            : j.result === 'busy' ? 'Too many invites just now. Try again in an hour, or download the calendar file.'
+            : 'The invite didn’t send. Try again later, or download the calendar file.';
+          note.hidden = false;
+          if (j.result === 'sent') inv.reset();
+        })
+        .catch(function () { note.textContent = 'The invite didn’t send. Try again later.'; note.hidden = false; })
+        .then(function () { b.disabled = false; });
+    });
   });
 
   fetch(API + 'status', { credentials: 'include' })
