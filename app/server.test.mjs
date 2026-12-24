@@ -56,7 +56,7 @@ test("1:1 member sees rooms and 1:1 page; room links only after sign-in", async 
   groups = ["one-on-one"];
   const c = await signIn();
   const home = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
-  assert(home.includes("Welcome back, Sam") && home.includes("ws-test") && home.includes("/one-on-one"), "home content");
+  assert(home.includes("Welcome back, Sam") && home.includes('href="/#studio"') && home.includes("/one-on-one"), "home content");
   const oo = await handler(new Request("https://members.test/one-on-one", { headers: { cookie: c } }));
   assert(oo.status === 200 && (await oo.text()).includes("oo-test"), "1:1 page");
 });
@@ -143,7 +143,7 @@ test("Tymeslot webhook: wrong token rejected; 1:1 member sees next booking, then
   groups = ["one-on-one"];
   const c = await signIn();
   let r = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
-  assert(r.includes("left this month") && r.includes("Book one now"), "nudge when nothing booked");
+  assert(r.includes("You have two 1:1 calls this month") && r.includes(">Book a 1:1<"), "nudge when nothing booked");
   assert((await hook(mtg("a", Date.now() + 864e5 * 0.5))).status === 200, "hook accepted");
   r = await (await handler(new Request("https://members.test/one-on-one", { headers: { cookie: c } }))).text();
   assert(r.includes("Your next 1:1 is") && r.includes("https://book.test/r/a"), "next booking shown");
@@ -157,7 +157,7 @@ test("Tymeslot webhook: wrong token rejected; 1:1 member sees next booking, then
   groups = ["community"];
   const c2 = await signIn();
   r = await (await handler(new Request("https://members.test/", { headers: { cookie: c2 } }))).text();
-  assert(!r.includes("1:1 is") && !r.includes("left this month"), "community member sees no 1:1 status");
+  assert(!r.includes("1:1 is") && !r.includes("calls this month"), "community member sees no 1:1 status");
 });
 
 test("free access form: emails hello@, honeypot, missing fields, rate limit", async () => {
@@ -399,4 +399,19 @@ test("Stripe deletion done by Close my account makes no second task", async () =
   const { taskFor } = await import("./plan-changes.mjs");
   const ev = { type: "customer.subscription.deleted", created: 1, data: { object: { id: "s", customer: "c", ended_at: 1, cancellation_details: { comment: "Closed by the member in the members app" }, items: { data: [] } } } };
   assert(taskFor(ev, () => "x", { community: "community", one: "one-on-one" }) === null, "skipped");
+});
+
+test("members page: menu matches the page; host start is for admins only", async () => {
+  groups = ["community"];
+  const c = await signIn();
+  const r = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
+  const order = ['href="/#plan"', 'href="/#studio"', 'href="/#chat"', 'href="/#account"'].map((h) => r.indexOf(h));
+  assert(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), "menu order");
+  assert(!r.includes('href="/#ones"') && r.includes("Add 1:1 calls") && r.includes("Settings in other tools"), "community account section");
+  const h = await handler(new Request("https://members.test/host/studio-time", { headers: { cookie: c } }));
+  assert(h.status === 302 && h.headers.get("location") === "/", "non-admin can't start as host");
+  groups = ["admin"];
+  const a = await signIn();
+  const h2 = await handler(new Request("https://members.test/host/studio-time", { headers: { cookie: a } }));
+  assert(h2.status === 302 && h2.headers.get("location").includes("ws-test?t=tok123"), "admin gets a fresh host link");
 });

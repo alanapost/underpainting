@@ -160,7 +160,7 @@ const LINKS = {
 };
 
 function page(title, body, s, status = 200, scripts = "", bodyClass = "") {
-  const right = s ? `<a class="back" href="/logout">Sign out</a>` : "";
+  const right = s && isMember(s) && bodyClass !== "full" ? memberNav(s) : s ? `<a class="back" href="/logout">Sign out</a>` : "";
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${esc(title)} · Underpainting</title>
@@ -177,56 +177,154 @@ ${scripts}</body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
-function sessionBlock(room) {
-  return `    <p class="when" id="ws-when">Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern)</p>
-    <div class="actions">
-      <a class="btn" id="ws-join" href="${esc(room)}" onclick="return joinRoom(this.href, 'ws-stage')">Join studio time</a>
-      <a id="ws-cal" href="/members/work-session.ics" download>Add to calendar</a>
-      <a id="ws-plan" href="${LINKS.plan}" hidden>Open your plan</a>
-    </div>
-    <div class="stage" id="ws-stage"></div>`;
+const ptTime = (t, o = {}) => new Date(t).toLocaleString("en-US", { timeZone: WS_TZ, hour: "numeric", minute: "2-digit", ...o }).replace(":00", "").replace(" AM", "am").replace(" PM", "pm");
+const ptDay = (t) => new Date(t).toLocaleDateString("en-US", { timeZone: WS_TZ, weekday: "long", month: "long", day: "numeric" });
+const wsRange = (ns) => `${ptDay(ns.start)}, ${ptTime(ns.start)}–${ptTime(ns.end)} Pacific`;
+const inRoomText = (n) => (n && n >= 2 ? ` ${n} people are in the room.` : "");
+
+// Signed-in menu: the same items, in the same order, as the members page.
+function memberNav(s) {
+  const dot = nextSession().live ? `<span class="ndot" title="Open now"></span>` : "";
+  return `<nav class="mnav" aria-label="Members">
+      <a href="/#plan">Plan</a>
+      <a href="/#studio">Studio time${dot}</a>
+${hasOne(s) ? `      <a href="/#ones">1:1s</a>\n` : ""}      <a href="/#chat">Chat</a>
+      <a href="/#account">Account</a>
+      <a class="out" href="/logout">Sign out</a>
+    </nav>`;
+}
+
+// The top of the members page: one thing that matters now, one button.
+async function heroState(s, ones, ns, now = Date.now()) {
+  const plan = `<a class="textlink" href="${LINKS.plan}">Open your plan</a>`;
+  const dot = `<span class="dot" aria-hidden="true"></span>`;
+  if (isAdmin(s) && now >= ns.start - 30 * 60e3 && now < ns.end) {
+    const n = await inRoom();
+    const early = now < ns.start;
+    const line = early ? `Studio time starts at ${ptTime(ns.start)}.` : `Studio time is open now, until ${ptTime(ns.end)}.`;
+    // Before the start, no count: Daily's presence may not include people knocking at the door, so a number could be wrong.
+    const who = early ? "" : inRoomText(n);
+    return `<p class="status big">${dot}<span>${line}${who}</span></p>
+      <div class="btns"><a class="btn" href="/host/studio-time">Start studio time as host</a><a class="textlink" href="/host">All host links</a></div>`;
+  }
+  if (ones?.live) return `<p class="status big">${dot}<span>Your 1:1 is starting.</span></p>
+      <div class="btns"><a class="btn" href="${esc(env("ROOM_ONE_TO_ONE"))}">Join your 1:1</a>${plan}</div>`;
+  if (ns.live) {
+    const n = await inRoom();
+    return `<p class="status big">${dot}<span>Studio time is open now, until ${ptTime(ns.end)}.${inRoomText(n)}</span></p>
+      <div class="btns"><a class="btn" href="${esc(env("ROOM_WORK_SESSION"))}">Join studio time</a>${plan}</div>`;
+  }
+  if (ones && !ones.next && ones.left > 0) {
+    const line = ones.left === PER_MONTH && PER_MONTH === 2 ? "You have two 1:1 calls this month. Pick a time for the first one while the calendar has room."
+      : `You have ${ones.left} 1:1 ${ones.left === 1 ? "call" : "calls"} left this month. Pick a time while the calendar has room.`;
+    return `<p class="status big">${line}</p>
+      <div class="btns"><a class="btn" href="/one-on-one#book">Book a 1:1</a>${plan}</div>`;
+  }
+  if (ones?.next) return `<p class="status">Your next 1:1: <strong>${whenText(ones.next.start)}</strong></p>
+      <p class="calline"><a class="textlink" href="${esc(ones.next.reschedule || "/one-on-one")}">Manage your 1:1</a></p>
+      <p class="status sub">Next studio time: ${wsRange(ns)}</p>
+      <div class="btns wide"><a class="btn" href="${LINKS.plan}">Open your plan</a></div>`;
+  return `<p class="status">Next studio time: <strong>${wsRange(ns)}</strong></p>
+      <p class="calline"><a class="textlink" href="/members/work-session.ics" download>Add studio time to your calendar</a></p>
+      <div class="btns wide"><a class="btn" href="${LINKS.plan}">Open your plan</a></div>`;
 }
 
 async function home(s) {
-  const one = hasOne(s);
+  const one = hasOne(s), admin = isAdmin(s);
   const ones = await myOnes(s);
-  const ws = env("ROOM_WORK_SESSION");
+  const ns = nextSession();
   const hello = s.name ? `Welcome back, ${esc(s.name)}` : "Welcome back";
-  const body = `  <div class="intro"><h1>${hello}</h1></div>
-
-  <section class="cols">
-    <div>
-      <h2>Plan</h2>
-      <p class="muted">Everything you’re working on, and the few things that matter now.</p>
-      <p class="go"><a href="${LINKS.plan}">Open your plan</a></p>
-    </div>
-    <div>
-      <h2>Chat</h2>
-      <p class="muted">Ask, share, show what you made.</p>
-      <p class="go"><a href="${LINKS.chat}">Open chat</a></p>
+  const count = ones ? `This month: ${ones.booked} booked, ${ones.left} still open to book.` : "";
+  const onesRow = one ? `
+      <div class="item" id="ones">
+        <h2>Your 1:1s</h2>
+        <div class="body">
+          ${ones?.next ? `<p>Your next 1:1 is <strong>${whenText(ones.next.start)}</strong>.</p>` : `<p>Two 45-minute calls a month, about your plan and what comes next.${ones && !ones.booked ? " None booked yet this month." : ""}</p>`}
+          ${count ? `<p class="muted">${count}</p>` : ""}
+          <p class="links2"><a class="textlink" href="/one-on-one#book">Book a 1:1</a>${ones?.next ? `<a class="textlink" href="${esc(ones.next.reschedule || "/one-on-one")}">Manage your 1:1</a>` : ""}</p>
+        </div>
+      </div>` : "";
+  const tier = admin ? "" : one
+    ? `<p class="mtier">Community + 1:1</p>
+          <ul>
+            <li><a href="${LINKS.billing}">Change to Community only</a><span>From your next billing date. Opens your billing page on Stripe.</span></li>
+            <li><a href="${LINKS.billing}">Change your card or cancel</a><span>Opens your billing page on Stripe</span></li>
+          </ul>`
+    : `<p class="mtier">Community</p>
+          <ul>
+            <li><a href="${LINKS.billing}">Add 1:1 calls</a><span>Change to Community + 1:1. Opens your billing page on Stripe. I turn on 1:1 booking for you after the change.</span></li>
+            <li><a href="${LINKS.billing}">Change your card or cancel</a><span>Opens your billing page on Stripe</span></li>
+          </ul>`;
+  const body = `<section class="mhero">
+    <div class="inner">
+      <h1>${hello}</h1>
+      ${await heroState(s, ones, ns)}
     </div>
   </section>
 
-  <section>
-    <h2>Studio time</h2>
-${ones?.live ? oneStatus(ones) : sessionBlock(ws)}
-${ones && !ones.live ? oneStatus(ones) : ""}
-${one ? `    <p class="note"><a href="/one-on-one">Your 1:1</a>: join or book a session.</p>` : ""}
-${isAdmin(s) ? `    <p class="note"><a href="/host">Host links</a> (only you see this).</p>` : ""}
+  <section class="rows">
+    <div class="inner">
+      <div class="item" id="plan">
+        <h2>Your plan</h2>
+        <div class="body">
+          <p>Everything you’re working on, and the few things that matter now.</p>
+          <p><a class="textlink" href="${LINKS.plan}">Open your plan</a></p>
+        </div>
+      </div>
+      <div class="item" id="studio">
+        <h2>Studio time</h2>
+        <div class="body">
+          <p>Wednesdays, 10–11:30am Pacific. A supportive co-working group call: say what you’re working on, then work side by side.</p>
+          <p class="muted">The room opens 10 minutes before it starts.</p>
+          <p class="links2">${ns.live ? `<a class="textlink" href="${esc(env("ROOM_WORK_SESSION"))}">Join studio time</a>` : `<a class="textlink" href="/members/work-session.ics" download>Add to your calendar</a>`}${admin ? `<a class="textlink" href="/host">All host links</a>` : ""}</p>
+        </div>
+      </div>${onesRow}
+      <div class="item" id="chat">
+        <h2>Chat</h2>
+        <div class="body">
+          <p>Ask a question, share what you’re working on, or show what you made.</p>
+          <p><a class="textlink" href="${LINKS.chat}">Open chat</a></p>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2>Settings</h2>
-    <ul class="links">
-      <li><a href="${ISSUER}/settings/account"><span>Sign-in</span><span>Your passkeys and account details</span></a></li>
-      <li><a href="${LINKS.billing}"><span>Membership</span><span>Change your card or cancel</span></a></li>
-      <li><a href="${LINKS.chat}/account/preferences"><span>Chat notifications</span><span>Choose when the chat lets you know</span></a></li>
-${one ? `      <li><a href="/one-on-one#book"><span>1:1 calls</span><span>Book a call; reschedule from your booking email</span></a></li>` : ""}
-      <li><a href="mailto:hello@underpainting.club?subject=Please%20delete%20my%20account"><span>Close your account</span><span>Ask by email</span></a></li>
-    </ul>
+  <section class="account" id="account">
+    <div class="inner">
+      <h2>Manage your account</h2>
+      ${tier ? `<div class="agroup">
+        <h3>Your membership</h3>
+        <div class="gbody">
+          ${tier}
+        </div>
+      </div>` : ""}
+      <div class="agroup">
+        <h3>Settings in other tools</h3>
+        <div class="gbody">
+          <p class="muted">Each link opens that tool’s own settings page.</p>
+          <ul>
+            <li><a href="${ISSUER}/settings/account">Sign-in and passkeys</a><span>Opens your Underpainting sign-in page</span></li>
+            <li><a href="${LINKS.chat}/account/preferences">Chat notifications</a><span>Opens the chat’s settings</span></li>
+${one ? `            <li><span class="plain">Manage your 1:1s</span><span>Change the time or cancel from the link in your booking email</span></li>\n` : ""}          </ul>
+        </div>
+      </div>
+      <div class="agroup">
+        <h3>Close your account</h3>
+        <div class="gbody">
+          <ul>
+            <li><a href="mailto:hello@underpainting.club?subject=Please%20close%20my%20account">Ask by email</a><span>I remove you from every tool and confirm by email</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </section>`;
-  return page("Members", body, s, 200,
-    `<script>if (document.body.dataset.live === '1') joinRoom(${JSON.stringify(ws)}, 'ws-stage', true);</script>\n`);
+  return page("Members", body, s, 200, "", "dash");
+}
+
+// One press starts studio time as host: a fresh owner link, admins only (checked here, on the server).
+async function hostStudio(s) {
+  try { return redirect(await hostLink(env("ROOM_WORK_SESSION"))); }
+  catch (e) { return page("Host", `  <div class="intro"><h1>Host</h1><p>${esc(String(e.message ?? e))}. Check DAILY_API_KEY in the app's secrets.</p></div>`, s, 502); }
 }
 
 // ---------- 1:1 bookings (from Tymeslot webhooks, kept in one JSON file) ----------
@@ -709,6 +807,7 @@ export async function handler(req) {
   if (pathname === "/" || pathname === "/work-session") return home(s);
   if (pathname === "/one-on-one") return hasOne(s) ? oneOnOne(s, await myOnes(s)) : redirect("/");
   if (pathname === "/host") return isAdmin(s) ? host(s) : redirect("/");
+  if (pathname === "/host/studio-time") return isAdmin(s) ? hostStudio(s) : redirect("/");
   return page("Not found", `<div class="intro"><h1>Page not found</h1><p><a href="/">Back to your page</a></p></div>`, s, 404);
 }
 
