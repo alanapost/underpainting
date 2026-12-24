@@ -14,3 +14,7 @@ Old files stay in the public git history after a swap.
 - hero-weave.jpg: a close crop of the same Klimt X-ray (Belvedere, Wien), tinted. Used only by the "Switch background" test on the home page (2026-12-24).
 - Footer background-switch icon: Lucide "images" (lucide-static 1.96.0), ISC license, https://lucide.dev. Inlined in index.html; no outside request.
 - Footer background-switch icon: now Lucide "palette" (same package and license).
+
+## Influences page (/influences/)
+
+- influences/bauer-parrot.mp4 and bauer-parrot.jpg: Ferdinand Bauer's pencil field sketch of a parrot changing into his finished painting. Animation by the State Library of NSW DX Lab ("Painting by Numbers", https://dxlab.sl.nsw.gov.au/blog/building-painting-by-numbers-2/), licensed CC BY 4.0 (the Library's terms: content it creates is CC BY 4.0 unless stated otherwise; checked by the owner 2026-12-24). Bauer's own work is public domain. Converted from the Library's GIF (16 MB) to MP4 (137 KB); the poster is a middle frame.

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What shapes this · Underpainting</title>
+<meta name="description" content="Influences on how I think about purpose, meaning, will, and creativity within constraints.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237c3f25'/%3E%3Cpath transform='translate%284.634 25.811%29 scale%280.03206 -0.03206%29' fill='%23f2ece1' d='M572 510Q572 560 549.5 586.5Q527 613 483 613Q480 613 480.0 619.0Q480 625 483 625Q506 625 531.0 623.5Q556 622 585 622Q610 622 634.5 623.5Q659 625 680 625Q682 625 682.0 619.0Q682 613 680 613Q640 613 619.5 586.5Q599 560 599 510V227Q599 152 569.0 98.0Q539 44 485.0 15.5Q431 -13 359 -13Q285 -13 229.0 15.5Q173 44 142.0 97.0Q111 150 111 223V544Q111 573 105.0 587.5Q99 602 81.5 607.5Q64 613 30 613Q27 613 27.0 619.0Q27 625 30 625Q55 625 85.0 623.5Q115 622 150 622Q186 622 216.5 623.5Q247 625 270 625Q273 625 273.0 619.0Q273 613 270 613Q236 613 218.5 607.0Q201 601 195.5 586.0Q190 571 190 542V258Q190 138 242.0 78.5Q294 19 386 19Q474 19 523.0 73.5Q572 128 572 226Z'/%3E%3C/svg%3E">
+<!-- No external requests on purpose. Picture credits in images/CREDITS.md. noindex until the page is linked from the home page. -->
+<style>
+@font-face { font-family: 'Cormorant Garamond'; src: url(/fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url(/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/source-serif-4-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/source-serif-4-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/source-serif-4-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+img, svg { display: block; }
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+h1, h2, h3, p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.hp { position: absolute; left: -9999px; }
+.btns { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.btn { display: inline-block; padding: .8rem 1.3rem; border: 1.5px solid var(--accent); border-radius: 0; text-decoration: none; font: 600 16px/1.2 'Source Serif 4', Georgia, serif; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.textlink { font-weight: 600; text-decoration: none; }
+.textlink::before { content: "→\00a0\00a0"; font-weight: 400; }
+.textlink:hover { text-decoration: underline; }
+.invite label { display: block; margin-bottom: .4rem; }
+.invite .row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.invite input[type=email] { flex: 1 1 13rem; min-width: 0; padding: .75rem .85rem; font: inherit; border: 1.5px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
+details summary { cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+.mark { position: relative; display: inline-block; text-decoration: none; color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1; }
+.mark span { display: block; white-space: nowrap; }
+.mark .under { position: absolute; left: .07em; top: .3em; color: var(--accent); opacity: .45; }
+.mark { padding-bottom: .3em; }
+.mark .over { position: relative; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Combined: painted first screen, then gallery rows. One spacing scale, text trimmed to letter edges so equal padding looks equal. */
+:root { --bg: #efebe4; --paper: #f7f4ee; --ink: #1f1a16; --muted: #615749; --accent: #8a3f22; --accent-ink: #fff; --line: #cfc6b8; --edge: #a99b88; --dark: #17110e;
+  --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem; --s6: 6rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1714; --paper: #24201c; --ink: #eee6db; --muted: #b3a595; --accent: #d9926a; --accent-ink: #1b1714; --line: #3b332c; --edge: #6b5d50; } }
+body { font: 18px/1.6 'Source Serif 4', Charter, Georgia, serif; }
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
+@media (min-width: 48rem) { .wrap { padding: 0 3rem; } }
+h1, h2, h3, .tagline, .price, summary, .lede, .big { font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-weight: 500; }
+/* trim the font's built-in space above capitals and below the baseline, so the space you set is the space you see */
+h2, h3, p, li, summary, label, .price { text-box: trim-both cap alphabetic; }
+
+/* header sits on the dark first screen */
+header.top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: var(--s3) 0; }
+.bar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: var(--s1) var(--s3); }
+.bar .mark { display: none; }
+nav { font-size: 16px; }
+nav a { color: #f6efe4; }
+nav a.login { color: #d9c9b6; }
+
+/* first screen: one picture, the page scrolls up over it */
+.hero { position: sticky; top: 0; z-index: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--dark); color: #f6efe4; }
+.ground { position: absolute; inset: 0; }
+/* why: the picture is cut to the leaf's oval so it reads as one shape on the dark ground, not a photo of a page */
+.ground img { position: absolute; width: min(78vw, 70rem); height: auto; right: -14vw; top: 50%; transform: translateY(-50%) rotate(171deg);
+  -webkit-mask-image: radial-gradient(ellipse 40.5% 39.5% at 50.5% 49.5%, #000 86%, transparent 99%); mask-image: radial-gradient(ellipse 40.5% 39.5% at 50.5% 49.5%, #000 86%, transparent 99%);
+  filter: brightness(.6) saturate(.95) contrast(1.05); }
+/* why: a soft dark wash on the left keeps the white text readable where it crosses the picture */
+.ground::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(23,17,14,.92) 0%, rgba(23,17,14,.55) 45%, rgba(23,17,14,0) 75%); }
+.ground::after { content: ""; position: absolute; inset: 0; z-index: 2; opacity: .3; mix-blend-mode: overlay; background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (max-width: 48rem) { .ground img { width: 165vw; right: -80vw; top: 30%; filter: brightness(.5) saturate(.95); } .ground::before { background: linear-gradient(180deg, rgba(23,17,14,.2) 0%, rgba(23,17,14,.75) 45%, rgba(23,17,14,.92) 100%); } }
+.hero-in { position: relative; z-index: 3; width: 100%; padding-top: 9rem; padding-bottom: var(--s5); }
+.hero h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); line-height: .92; letter-spacing: -.01em; }
+.tagline { font-style: italic; font-size: clamp(1.5rem, 3vw, 2.2rem); color: #f0c39d; margin: var(--s1) 0 var(--s4); }
+.lede { font-size: max(1.125rem, min(5.5vw, 1.5rem), min(2.6vw, 2rem)); line-height: 1.25; max-width: 40ch; }
+/* why: each sentence starts its own line, and balanced wrapping keeps a single word from sitting alone */
+.lede span { display: block; }
+h1, h2, h3, .lede span, .big { text-wrap: balance; }
+.hero-more { max-width: 34rem; display: grid; gap: var(--s2); margin-top: var(--s3); color: #e9ddcf; }
+.hero-more p { text-box: none; }
+.hero .btns { margin-top: var(--s1); }
+.hero .btn.primary { background: #f6efe4; color: #1a1411; border-color: #f6efe4; }
+.hero .textlink { color: #f6efe4; }
+.hero a:focus-visible { outline-color: #f6efe4; }
+
+/* the rest of the page is the painting on top */
+main > section:not(.hero), footer { position: relative; z-index: 1; background: var(--bg); }
+section:not(.hero) { padding: var(--s6) 0; }
+section.get { padding-top: var(--s5); }
+h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.05; margin-bottom: var(--s4); }
+.kit .item { display: grid; gap: var(--s3); padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.item h3 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.1; }
+.item h3 .for { display: block; margin-top: var(--s2); font: italic 400 16px/1.3 'Source Serif 4', Georgia, serif; color: var(--muted); }
+.item .body { display: grid; gap: var(--s3); max-width: 36rem; }
+@media (min-width: 52rem) { .kit .item { grid-template-columns: 5fr 6fr; gap: var(--s4); } }
+.invite label { margin-bottom: var(--s2); }
+.invite .small { margin-top: var(--s3); }
+.coming { margin-top: var(--s1); }
+#coming-text { margin-bottom: var(--s2); }
+
+.who .prose { display: grid; gap: var(--s3); max-width: 38rem; }
+.who .big { font-size: clamp(1.7rem, 2.8vw, 2.3rem); line-height: 1.2; margin-bottom: var(--s1); }
+@media (min-width: 60rem) { .who .wrap, .faq .wrap, .privacy .wrap { display: grid; grid-template-columns: 5fr 6fr; gap: var(--s4); } .who h2, .faq h2, .privacy h2 { margin: 0; } }
+
+.tiers { display: grid; gap: var(--s4); }
+.tier { display: flex; flex-direction: column; gap: var(--s3); border-top: 1px solid var(--line); padding-top: var(--s4); }
+.tier h3 { font-size: 1.6rem; }
+.price { font-size: 2.6rem; line-height: 1; }
+.price small { font: 400 16px 'Source Serif 4', Georgia, serif; color: var(--muted); }
+.tier .muted { flex: 1; font-size: 16px; }
+.tier .textlink { margin-top: var(--s1); text-box: trim-both cap alphabetic; }
+.more { display: grid; gap: var(--s4); margin-top: var(--s5); }
+.after h3 { font-size: 1.6rem; margin-bottom: var(--s3); }
+.after ol { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--s2); }
+.note { display: grid; gap: var(--s3); font-size: 16px; color: var(--muted); align-content: start; }
+.note strong { color: var(--ink); }
+@media (min-width: 52rem) { .tiers { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } .more { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } .after { grid-column: span 2; max-width: 36rem; } }
+
+.qs details { border-top: 1px solid var(--line); padding: var(--s3) 0; }
+summary { font-size: 1.55rem; line-height: 1.2; display: block; padding-right: var(--s4); position: relative; }
+summary::after { content: "+"; position: absolute; right: 0; bottom: 0; line-height: 1; color: var(--muted); font-family: 'Source Serif 4', serif; font-size: 1.1rem; }
+details[open] summary::after { content: "–"; }
+details p { margin-top: var(--s3); max-width: 38rem; }
+.privacy p { max-width: 38rem; }
+footer { padding: var(--s4) 0 var(--s5); color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); }
+footer .wrap { display: grid; gap: var(--s2); }
+footer a { color: var(--muted); }
+.credit { font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .hero { position: relative; } }
+@media (max-height: 34rem) { .hero { position: relative; } }
+/* inside a block of text, keep normal leading so paragraphs stay distinct; trim only the outer edges */
+.item .body > p, .who .prose > p, .after li { text-box: none; }
+.item .body > :first-child, .who .prose > :first-child { text-box: trim-start cap alphabetic; }
+.item .body > p:last-child, .who .prose > p:last-child { text-box: trim-end cap alphabetic; }
+.item .body, .who .prose { gap: var(--s2); }
+.invite.mini { display: grid; gap: var(--s3); }
+.invite.mini input[type=email] { width: 100%; padding: .75rem .85rem; font: inherit; font-size: 16px; border: 1.5px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
+.linkbtn { justify-self: start; background: none; border: 0; padding: 0; margin-top: var(--s1); font: 600 18px/1.6 'Source Serif 4', Georgia, serif; color: var(--accent); cursor: pointer; text-box: trim-both cap alphabetic; }
+.linkbtn:hover { text-decoration: underline; }
+.tier .muted { text-box: none; margin-top: -.3rem; }
+/* why: the dot shows one live state (studio time is on now); it is hidden at all other times */
+.live-dot { display: inline-block; width: .5rem; height: .5rem; margin-left: .65rem; vertical-align: .12em; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); animation: livepulse 2.4s ease-in-out infinite; }
+.live-dot[hidden] { display: none; }
+@keyframes livepulse { 50% { box-shadow: 0 0 0 5px rgba(127,209,139,.12), 0 0 14px 4px rgba(127,209,139,.35); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+/* why: while studio time is open, one pill at the bottom of the window tells every visitor and lets them join; it is hidden at all other times */
+.onnow { position: fixed; z-index: 20; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem);
+  display: flex; align-items: center; gap: .9rem; padding: .7rem .7rem .7rem 1.1rem;
+  background: #17110e; color: #f6efe4; border: 1px solid rgba(246,239,228,.2); box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 16px; line-height: 1.35; }
+.onnow #onnow-text { flex: 1 1 auto; min-width: 0; }
+.onnow-join { flex: none; }
+.onnow[hidden] { display: none; }
+.onnow-dot { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); }
+.onnow-join { padding: .45rem 1rem; background: #f6efe4; color: #1a1411; font-weight: 600; text-decoration: none; }
+.onnow-join:focus-visible { outline: 2px solid #f6efe4; outline-offset: 3px; }
+/* why: hover shows a vine-charcoal sweep behind the link (an under-layer, the name of the place); no motion */
+.textlink, nav a, .account li a { padding: .4em .75em; margin: -.4em -.75em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.textlink:hover, nav a:hover, .account li a:hover, .textlink:focus-visible, nav a:focus-visible { text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cfilter id='c' x='-10%' y='-30%' width='120%' height='160%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.25' numOctaves='3' seed='11' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='16' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 1.1' numOctaves='2' seed='15' result='s'/%3E%3CfeColorMatrix in='s' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.6' result='sm'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='1' seed='20' result='g'/%3E%3CfeColorMatrix in='g' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.4' result='gm'/%3E%3CfeComposite in='sm' in2='gm' operator='in' result='tex'/%3E%3CfeComposite in='d' in2='tex' operator='in'/%3E%3C/filter%3E%3Cpath filter='url(%23c)' fill='%231d1713' fill-opacity='0.92' d='M10 22 C40 12 90 10 150 11 C190 12 220 9 234 15 C238 24 236 36 230 44 C180 50 120 49 70 50 C40 51 18 49 6 44 C3 36 4 28 10 22 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.textlink:hover, .account li a:hover, .textlink:focus-visible { color: #f6efe4; }
+.textlink { width: fit-content; }
+/* Icons: Lucide (ISC), inlined SVG, 1em square so they sit on the text line; color follows the text */
+.icon { width: 1.05em; height: 1.05em; vertical-align: -.24em; flex: none; }
+.bgswap { all: unset; display: inline-block; vertical-align: -.24em; margin-left: .35em; cursor: pointer; }
+.bgswap .icon { display: block; }
+.bgswap:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.bgswap:hover, .bgswap:focus-visible { color: var(--ink); }
+.nowrap { white-space: nowrap; }
+.invite [role=status], .coming [role=status] { margin-top: var(--s3); }
+/* influences page: a plain light page built from the home page parts (gallery rows, small credits) */
+.page-top { padding: var(--s3) 0; }
+.page-top .mark { font-size: 1.75rem; }
+.intro { padding: var(--s5) 0 var(--s4); }
+.intro h1 { font-size: clamp(2.8rem, 7vw, 5rem); line-height: 1; margin-bottom: var(--s3); text-box: trim-both cap alphabetic; }
+.intro .lede { text-box: trim-both cap alphabetic; }
+section.list { padding: 0 0 var(--s6); }
+.item .source { font-size: 15px; }
+/* one picture per entry at most; it sits under the text, never full width */
+.item figure { margin: var(--s1) 0 0; max-width: 20rem; }
+.item figure video, .item figure img { width: 100%; height: auto; background: var(--paper); }
+.item figcaption { margin-top: var(--s1); font-size: 14px; color: var(--muted); text-box: trim-both cap alphabetic; }
+.item q { quotes: "“" "”" "‘" "’"; }
+
+</style>
+</head>
+<body>
+<header class="page-top">
+  <div class="wrap">
+    <a class="mark" href="/" aria-label="Underpainting, home page"><span class="under" aria-hidden="true">Underpainting</span><span class="over">Underpainting</span></a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div class="wrap">
+      <h1>What shapes this</h1>
+      <p class="lede">Influences on how I think about purpose, meaning, will, and creativity within constraints.</p>
+    </div>
+  </section>
+
+  <section class="list">
+    <div class="wrap kit">
+
+      <div class="item">
+        <h3>Ferdinand Bauer’s colour code <span class="for">art</span></h3>
+        <div class="body">
+          <p>On a voyage around Australia in the early 1800s, there was no time to paint. So Bauer drew in pencil and wrote a number from his own colour chart on every patch: hundreds of shades, kept in his head. Years later he painted the finished pictures from those numbers. The quick, rough first layer did the hard part.</p>
+          <p class="source"><a href="https://dxlab.sl.nsw.gov.au/blog/building-painting-by-numbers-2/">Painting by Numbers, State Library of NSW</a></p>
+          <figure>
+            <video class="once" muted playsinline preload="metadata" poster="/images/influences/bauer-parrot.jpg" width="400" height="496" aria-label="A pencil sketch of a parrot, covered in small colour numbers, is replaced from top to bottom by the finished painting: a green parrot with a black head and a yellow collar.">
+              <source src="/images/influences/bauer-parrot.mp4" type="video/mp4">
+            </video>
+            <figcaption>Bauer’s pencil sketch becoming his finished painting. Animation: State Library of NSW, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <button class="linkbtn again" type="button" hidden>Play again</button></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Oulipo <span class="for">literature</span></h3>
+        <div class="body">
+          <p>A group of writers and mathematicians who set themselves strict rules, like a whole novel without the letter e, to find work they would never have found with no limits at all. A constraint can be a way in.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Oulipo">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>NP-hardness <span class="for">computer science</span></h3>
+        <div class="body">
+          <p>Some problems have no known way to find the perfect answer in a reasonable time, however fast the computer. The sensible move is a good-enough answer, and then on to the next thing. Planning a life is full of problems like these.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/NP-hardness">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Ursula K. Le Guin <span class="for">fiction</span></h3>
+        <div class="body">
+          <p><q>It is good to have an end to journey toward; but it is the journey that matters, in the end.</q></p>
+          <p>From <cite>The Left Hand of Darkness</cite>, 1969. A goal earns its place by the direction it gives you.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/The_Left_Hand_of_Darkness">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>adrienne maree brown, <cite>Emergent Strategy</cite> <span class="for">organizing</span></h3>
+        <div class="body">
+          <p>Plans that change as you learn, built from small, honest moves. Two of her principles: <q>Change is constant. (Be like water.)</q> and <q>Less prep, more presence.</q></p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Adrienne_Maree_Brown">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Murmurations <span class="for">nature</span></h3>
+        <div class="body">
+          <p>A flock of starlings has no leader. Each bird watches only a handful of the birds closest to it, and the whole flock turns as one. Big, graceful change can come from small, local attention.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Murmuration">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Interbrain synchrony <span class="for">neuroscience</span></h3>
+        <div class="body">
+          <p>When people work together, their brain activity starts to line up, and teams that sync more tend to do better together. Working side by side changes how you think, not only how much you get done.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Neural_synchrony">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Quantum entanglement <span class="for">physics</span></h3>
+        <div class="body">
+          <p>Particles that interact can end up sharing a single state that none of them holds alone. After that, you can’t fully describe one without the others. People who work side by side change each other the same way: no one leads, and everyone is shaped at once.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Quantum_entanglement">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Ursula Franklin <span class="for">technology</span></h3>
+        <div class="body">
+          <p>In her 1989 lectures, <cite>The Real World of Technology</cite>, Franklin described technology as practice: the way things get done. She set work where the maker shapes the whole thing against work split into steps that someone else decides.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Ursula_Franklin">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>The tenori-on <span class="for">music</span></h3>
+        <div class="body">
+          <p>Toshio Iwai built it, a grid of 256 lit buttons, to be <q>a musical instrument for nonmusicians.</q> The shape of a tool decides who gets to make things with it. A well-made one lets people without training make something real.</p>
+          <p class="source"><a href="https://www.nytimes.com/2006/01/25/technology/techspecial2/weird-noises-that-blossom-into-symphonies.html">Weird Noises That Blossom Into Symphonies, The New York Times, 2006</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Sound Club for Windows <span class="for">music software</span></h3>
+        <div class="body">
+          <p>A grid where each row is an instrument and each square is a note, so anyone could fill it in and hear a song. The second version was built from the limits its users kept running into. Tools get better when they listen to the people who use them.</p>
+          <p class="source"><a href="https://www.bluemoon.ee/history/scwin/index.html">Its history, from the people who made it</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Dance notation <span class="for">dance</span></h3>
+        <div class="body">
+          <p>Ways of writing movement on paper, like Labanotation, so a dance can be learned, repeated, and changed by people who never saw it. It’s a score for something that disappears the moment it happens.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Dance_notation">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3><cite>Thought-Forms</cite> <span class="for">art</span></h3>
+        <div class="body">
+          <p>A 1901 book by Annie Besant and C. W. Leadbeater that tried to draw what can’t be seen, thoughts and feelings, as shapes and colours. Whatever you make of its claims, the pictures are a bold try at making something inner visible.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Thought-Forms">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>How Different Groups Spend Their Day <span class="for">data visualization</span></h3>
+        <div class="body">
+          <p>A whole day drawn as layers: sleep, work, chores, TV, and everything else, minute by minute, from thousands of people’s own records. It shows where time actually goes, which is rarely where people think it goes.</p>
+          <p class="source"><a href="https://archive.nytimes.com/www.nytimes.com/interactive/2009/07/31/business/20080801-metrics-graphic.html">The New York Times, 2009, by Shan Carter, Amanda Cox, Kevin Quealy, and Amy Schoenfeld</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Edward Tufte <span class="for">information design</span></h3>
+        <div class="body">
+          <p>Show the data, and cut whatever doesn’t carry meaning. His books are about making complicated things clear without making them simple.</p>
+          <p class="source"><a href="https://www.edwardtufte.com/">His website</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Julia Cameron, <cite>The Artist’s Way</cite> <span class="for">creativity</span></h3>
+        <div class="body">
+          <p>Creative work as a daily practice: small, regular habits instead of waiting to feel inspired.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/The_Artist%27s_Way">On Wikipedia</a></p>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>Alberto Manguel, <cite>A History of Reading</cite> <span class="for">reading</span></h3>
+        <div class="body">
+          <p>Manguel describes Petrarch reading Augustine: taking a phrase from one book, linking it from memory to another, and adding his own thoughts, until the reader has written something new. Reading is a way of making.</p>
+          <p class="source"><a href="https://en.wikipedia.org/wiki/Alberto_Manguel">On Wikipedia</a></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="/">Underpainting</a> · <a href="mailto:hello@underpainting.club">hello@underpainting.club</a></p>
+  </div>
+</footer>
+<script>/* why: the one moving picture plays once when it scrolls into view, and never for people who ask for less motion; it ends on the finished painting */
+(function(){var v=document.querySelector('video.once'),b=document.querySelector('.again');if(!v)return;
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();v.play().catch(function(){});}},{threshold:.6});o.observe(v);
+v.addEventListener('ended',function(){b.hidden=false;});b.addEventListener('click',function(){b.hidden=true;v.currentTime=0;v.play();});})();</script>
+
+</body>
+</html>
