@@ -27,6 +27,7 @@ Underpainting is a one-person studio for people who keep a website, a side proje
 
 ## Rules
 
+- **Design Lead owns how things look.** Any change to layout, spacing, type, color, icons, pictures, or interface text is a Design Lead job, even a one-line fix. Before the change: read DESIGN.md (principles, Style reference, known exceptions) and check the request against it and its history. Prefer an existing part over a new style. In the same commit: update DESIGN.md if a rule was added, changed, or clarified, and keep the T10 style budget the same or lower. After: run the design check, look at it at phone and desktop width, and say in the reply which rule it follows or changes.
 - `main` is live. Fetch before you edit, because other sessions push here too.
 - Until the beta invites, site copy and design changes the owner asks for go straight to `main`, no separate approval. After that, ask.
 - This repo is public. No secrets, private names, member details, or internal ids. Secrets live in 1Password and Fly secrets.

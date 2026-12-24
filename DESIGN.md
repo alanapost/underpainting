@@ -4,6 +4,10 @@ How Underpainting pages should look and read, and how to check a page before it 
 
 Sources: the user's own design feedback (2026-11-08 onward) and section 4 of "The Filmmaker's Rulebook: Quick Checklist" (birep's "LLM UI Smells" gist), adopted 2026-12-06 and adapted to this project.
 
+## Owner
+
+The Design Lead (a hat Claude wears; see AGENTS.md) owns this file and every visual change. Each change is checked against the principles, the Style reference and the history below, and this file is updated in the same commit when a rule changes. Goal: one small, consistent set of parts that makes new pages easy.
+
 ## Principles
 
 1. **Every visual move has a reason.** A border, gradient, animation or extra style must show state or hierarchy. "It looked too plain" is not a reason. Calm and plain is the goal.
