@@ -71,3 +71,23 @@ ul.steps li + li { margin-top: .25rem; }
 ul.steps a { color: var(--ink); }
 section > h2 + .when { margin-top: .5rem; }
 section > h2 + ul.links { margin-top: 1rem; }
+
+/* ---------- 2026-12-24 style: matches the home page (dark band with the picture, calm rows) ---------- */
+:root { --dark: #17110e; }
+/* why: the same picture and dark wash as the home page's first screen, so the members pages read as the same place */
+header { position: relative; padding: 2rem 0 2.25rem; background: var(--dark) url(https://underpainting.club/images/hero.jpg) 70% 60% / cover no-repeat; color: #f6efe4; }
+header::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,17,14,.92) 0%, rgba(23,17,14,.7) 50%, rgba(23,17,14,.35) 100%); }
+header .wrap { position: relative; }
+header .wordmark { color: #f6efe4; font-size: 1.6rem; }
+header .back { color: #e9ddcf; }
+header a:focus-visible { outline: 2px solid #f6efe4; outline-offset: 3px; }
+.vig { display: none; }
+h1, h2 { text-wrap: balance; text-box: trim-both cap alphabetic; }
+h1 { font-size: clamp(2.4rem, 8vw, 3.2rem); }
+.intro { padding-top: 2.5rem; }
+.intro p { margin-top: 1rem; }
+section { padding-top: 2.5rem; }
+section:has(> h2) { margin-top: 2.5rem; border-top: 1px solid var(--line); }
+section > .actions:first-child { margin-top: 0; }
+section > h2 + *, h2 + * { margin-top: 1rem; }
+.btn { font-size: 16px; }

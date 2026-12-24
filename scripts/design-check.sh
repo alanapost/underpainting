@@ -20,6 +20,9 @@ for f in $PAGES; do
   [ -n "$m" ] && flag "$f uses we/our (one person runs this, say I/you): $m"
   m=$(grep -oiwE 'board|shared plan' <<<"$text" | sort -u | tr '\n' ' ')
   [ -n "$m" ] && flag "$f uses insider terms (say \"your plan\"): $m"
+  # STYLE.md word list: words to avoid and the old name of studio time
+  m=$(grep -oiwE 'fields?|experts?|work sessions?|working sessions?' <<<"$text" | sort -fu | tr '\n' ' ')
+  [ -n "$m" ] && flag "$f uses words STYLE.md avoids (say \"area\", \"Studio time\"): $m"
   n=$(grep -oiwE 'coach(es|ing)?' <<<"$text" | wc -l)
   [ "$n" -gt 1 ] && flag "$f says coach/coaching $n times (once, in the FAQ only)"
 
