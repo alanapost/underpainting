@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Underpainting · the plan underneath your plan</title>
 
-<meta name="description" content="Help to set up and improve the way you get things done, mostly on your own: a free weekly work session, a plan, and 1:1 calls.">
+<meta name="description" content="Help to set up and improve the way you get things done, mostly on your own: free weekly studio time, a plan, and 1:1 calls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237c3f25'/%3E%3Cpath transform='translate%284.634 25.811%29 scale%280.03206 -0.03206%29' fill='%23f2ece1' d='M572 510Q572 560 549.5 586.5Q527 613 483 613Q480 613 480.0 619.0Q480 625 483 625Q506 625 531.0 623.5Q556 622 585 622Q610 622 634.5 623.5Q659 625 680 625Q682 625 682.0 619.0Q682 613 680 613Q640 613 619.5 586.5Q599 560 599 510V227Q599 152 569.0 98.0Q539 44 485.0 15.5Q431 -13 359 -13Q285 -13 229.0 15.5Q173 44 142.0 97.0Q111 150 111 223V544Q111 573 105.0 587.5Q99 602 81.5 607.5Q64 613 30 613Q27 613 27.0 619.0Q27 625 30 625Q55 625 85.0 623.5Q115 622 150 622Q186 622 216.5 623.5Q247 625 270 625Q273 625 273.0 619.0Q273 613 270 613Q236 613 218.5 607.0Q201 601 195.5 586.0Q190 571 190 542V258Q190 138 242.0 78.5Q294 19 386 19Q474 19 523.0 73.5Q572 128 572 226Z'/%3E%3C/svg%3E">
 <!--
   No external requests on purpose: no outside fonts, scripts, analytics or cookies. places.js and work-session.js are local.
@@ -148,7 +148,7 @@ footer a { color: var(--muted); }
 .linkbtn { justify-self: start; background: none; border: 0; padding: 0; margin-top: var(--s1); font: 600 18px/1.6 'Source Serif 4', Georgia, serif; color: var(--accent); cursor: pointer; text-box: trim-both cap alphabetic; }
 .linkbtn:hover { text-decoration: underline; }
 .tier .muted { text-box: none; margin-top: -.3rem; }
-/* why: the dot shows one live state (the work session is on now); it is hidden at all other times */
+/* why: the dot shows one live state (studio time is on now); it is hidden at all other times */
 .live-dot { display: inline-block; width: .5rem; height: .5rem; margin-left: .45rem; vertical-align: .12em; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); animation: livepulse 2.4s ease-in-out infinite; }
 .live-dot[hidden] { display: none; }
 @keyframes livepulse { 50% { box-shadow: 0 0 0 5px rgba(127,209,139,.12), 0 0 14px 4px rgba(127,209,139,.35); } }
@@ -165,7 +165,7 @@ footer a { color: var(--muted); }
   <div class="wrap bar">
     <a class="mark" href="#top" aria-label="Underpainting, back to top"><span class="under" aria-hidden="true">Underpainting</span><span class="over">Underpainting</span></a>
     <nav aria-label="Page">
-      <a href="#work-session" data-member-href="https://members.underpainting.club/join">Work session<span class="live-dot" role="img" aria-label="live now" hidden></span></a>
+      <a href="#work-session" data-member-href="https://members.underpainting.club/join">Studio time<span class="live-dot" role="img" aria-label="live now" hidden></span></a>
       <a href="#membership">Prices</a>
       <a href="#questions">Questions</a>
       <a class="login" href="https://members.underpainting.club">Member login</a>
@@ -182,9 +182,9 @@ footer a { color: var(--muted); }
       <p class="lede"><span>Know why you’re doing it and how.</span> <span>Get more done, with more confidence.</span></p>
       <div class="hero-more">
         <p class="bridge">Underpainting helps you set up and improve the way you get things done, for work or for fun: a solo practice, a side project, a website you have to keep up.</p>
-        <p>Start with a free weekly work session. Add a plan and 1:1 help when you want more.</p>
+        <p>Start with free weekly studio time. Add a plan and 1:1 help when you want more.</p>
         <div class="btns">
-          <a class="btn primary" href="#work-session">Try a free work session</a>
+          <a class="btn primary" href="#work-session">Try free studio time</a>
           <a class="textlink" href="#membership">See prices</a>
         </div>
       </div>
@@ -202,7 +202,7 @@ footer a { color: var(--muted); }
           </div>
         </div>
         <div class="item" id="work-session">
-          <h3>An hour of company every week <span class="for">free for everyone</span></h3>
+          <h3>An hour of company every week <span class="for">Studio time, free for everyone</span></h3>
           <div class="body">
             <p>Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern), on video. It opens with how last week’s plans went and what everyone is working on today. Then an hour of work side by side. To close, everyone names one thing they’ll do by next Wednesday. If you want to talk something through, stay for the last 10 minutes. It’s free.</p>
             <p>No sign-up. Get the calendar invite by email. It has the link to join, and it works with any calendar app.</p>
@@ -249,7 +249,7 @@ footer a { color: var(--muted); }
       <h2>Prices</h2>
       <div class="tiers">
         <div class="tier">
-          <h3>Work session</h3>
+          <h3>Studio time</h3>
           <p class="price">Free</p>
           <p class="muted">Supportive co-working group call, come when you can.</p>
           <form class="invite mini" method="post" action="https://members.underpainting.club/work-session/invite">
@@ -276,7 +276,7 @@ footer a { color: var(--muted); }
       <div class="after">
         <h3>After you sign up</h3>
         <ol>
-          <li>Within two days, you get a welcome email with your login, the chat, and the work-session link.</li>
+          <li>Within two days, you get a welcome email with your login, the chat, and the studio time link.</li>
           <li>Log in once, and your plan is there, laid out and ready to use.</li>
           <li>If your membership includes 1:1 calls, book your first one. Bring your notes and half-finished pieces, and you’ll turn them into a plan together.</li>
         </ol>
@@ -308,7 +308,7 @@ footer a { color: var(--muted); }
   <section class="privacy" id="privacy">
     <div class="wrap">
       <h2>Privacy</h2>
-      <p>No trackers, no analytics, no ads. The only cookie is set when you say whether or not you’re coming to a session. Payments go through Stripe. Your information is never sold or shared.</p>
+      <p>No trackers, no analytics, no ads. Cookies are set only when you sign in or say whether you’re coming to studio time. Payments go through Stripe. Your information is never sold or shared.</p>
     </div>
   </section>
 </main>
