@@ -38,7 +38,7 @@ The small set of styles every page is built from. Check a design against this li
 
 **Status:** the parts are Live (home page and members page, verified 2026-12-24 by screenshots). The token set is Planned: the two stylesheets still carry older sizes and colors; T10 stops them growing while they are merged down to this set.
 
-**Spacing** (only these): s1 .5rem · s2 1rem · s3 1.5rem · s4 2.5rem · s5 4rem · s6 6rem. Line to its own link: s3. Between groups: s4. Before the one button: s5. Section padding: s5–s6.
+**Spacing** (only these): s1 .5rem · s2 1rem · s3 1.5rem · s4 2.5rem · s5 4rem · s6 6rem. Line to its own link: s3. A form's status message ("Sent…") and the note under a form: s3 above each. Between groups: s4. Before the one button: s5. Section padding: s5–s6.
 
 **Type** (two faces: Cormorant Garamond for headings, Source Serif 4 for text):
 - Display: home wordmark `clamp(3.4rem, 11vw, 8.5rem)`; page title `clamp(2.8rem, 7vw, 5rem)`.
