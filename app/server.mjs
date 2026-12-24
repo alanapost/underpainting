@@ -21,6 +21,7 @@ import { connect as tlsConnect } from "node:tls";
 //   SMTP_USER, SMTP_PASS  Fastmail login + app password; lets the public free access form email hello@
 //   SMTP_HOST (default smtp.fastmail.com, port 465), MAIL_FROM (default notify@underpainting.club), MAIL_TO (default hello@underpainting.club)
 //   SITE_URL (default https://underpainting.club) where the form lives
+//   COMING_SHOW_FROM (default 5) smallest "people planning to attend" number shown on the public site
 //   GROUP_COMMUNITY (default "community"), GROUP_ONE_ON_ONE (default "one-on-one"), GROUP_ADMIN (default "admin")
 
 const env = (k, d) => {
@@ -407,7 +408,8 @@ async function host(s) {
     <a class="btn" href="${esc(ws)}" target="_blank" rel="noopener">Host the work session</a>
     <a href="${esc(oo)}" target="_blank" rel="noopener">Host a 1:1</a>
     ${ic ? `<a href="${esc(ic)}" target="_blank" rel="noopener">Host an intro call</a>` : ""}
-  </div></section>`;
+  </div>
+  <p class="note">${(await loadComing(nextSession().key)).count} said they’re coming to the next work session. Visitors see the number from ${SHOW_FROM}.</p></section>`;
   } catch (e) {
     body = `  <div class="intro"><h1>Host</h1><p>${esc(String(e.message ?? e))}. Check DAILY_API_KEY in the app's secrets.</p></div>`;
   }
@@ -519,6 +521,102 @@ async function freeAccess(req) {
   return back("sent=1");
 }
 
+
+// ---------- public work session: next time, "I'll come this week" count, who's in the room ----------
+// The count is one number per session in DATA_DIR/coming.json: no names, emails or IPs are stored.
+// It belongs to the next session, so it starts again at 0 once a session ends.
+// Below SHOW_FROM the number isn't shown to visitors (an empty room shouldn't be advertised); /host always shows it.
+const WS_TZ = "America/Los_Angeles", WS_START_H = 10, WS_LEN_MIN = 90, WS_EARLY_MIN = 10;
+const SHOW_FROM = Number(process.env.COMING_SHOW_FROM ?? 5);
+function laParts(t) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-US", { timeZone: WS_TZ, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", weekday: "short" }).formatToParts(new Date(t))) p[x.type] = x.value;
+  return p;
+}
+function laToUtc(y, m, d, h, mi) {
+  const guess = Date.UTC(y, m - 1, d, h, mi), p = laParts(guess);
+  return guess - (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute) - guess);
+}
+export function nextSession(now = Date.now()) {
+  for (let i = -1; i < 9; i++) {
+    const p = laParts(now + i * 864e5);
+    if (p.weekday !== "Wed") continue;
+    const start = laToUtc(+p.year, +p.month, +p.day, WS_START_H, 0), end = start + WS_LEN_MIN * 6e4;
+    if (end > now) return { key: `${p.year}-${p.month.padStart(2, "0")}-${p.day.padStart(2, "0")}`, start, end, live: now >= start - WS_EARLY_MIN * 6e4 };
+  }
+}
+
+let coming = null; // { key, count }
+async function loadComing(key) {
+  if (!coming) { try { coming = JSON.parse(await readFile(`${DATA_DIR}/coming.json`, "utf8")); } catch { coming = { key, count: 0 }; } }
+  if (coming.key !== key) coming = { key, count: 0 };
+  return coming;
+}
+async function saveComing() {
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(`${DATA_DIR}/coming.json.tmp`, JSON.stringify(coming));
+  await rename(`${DATA_DIR}/coming.json.tmp`, `${DATA_DIR}/coming.json`);
+}
+
+let presence = { at: 0, n: null }; // cached 30 s so a busy page doesn't call Daily on every view
+async function inRoom() {
+  if (!process.env.DAILY_API_KEY) return null;
+  if (Date.now() - presence.at < 30e3) return presence.n;
+  try {
+    const r = await daily(`/rooms/${roomName(env("ROOM_WORK_SESSION"))}/presence`);
+    presence = { at: Date.now(), n: r.ok ? Number(r.data.total_count ?? 0) : null };
+  } catch { presence = { at: Date.now(), n: null }; }
+  return presence.n;
+}
+
+const cors = () => ({ "access-control-allow-origin": SITE, "access-control-allow-credentials": "true", vary: "origin" });
+const wsHits = new Map();
+const COMING_COOKIE = "up_coming";
+
+async function wsStatus(req) {
+  const ns = nextSession(), c = await loadComing(ns.key);
+  const online = ns.live ? await inRoom() : null;
+  const body = {
+    start: new Date(ns.start).toISOString(), end: new Date(ns.end).toISOString(), live: ns.live,
+    coming: c.count >= SHOW_FROM ? c.count : null, you: getCookie(req, COMING_COOKIE) === ns.key,
+    online: online !== null && online >= 2 ? online : null, // 1 is just the host
+  };
+  return new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors() } });
+}
+
+async function wsComing(req, undo) {
+  const origin = req.headers.get("origin");
+  if (origin && origin !== SITE && origin !== BASE_URL) return new Response("no", { status: 403 });
+  const ns = nextSession(), c = await loadComing(ns.key);
+  const mine = getCookie(req, COMING_COOKIE) === ns.key;
+  const ip = req.headers.get("fly-client-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
+  const recent = (wsHits.get(ip) ?? []).filter((t) => Date.now() - t < 3600e3);
+  const ok = recent.length < 10;
+  if (ok) { recent.push(Date.now()); wsHits.set(ip, recent); if (wsHits.size > 5000) wsHits.clear(); }
+  let cookie = null;
+  if (ok && !undo && !mine && c.count < 500) { c.count++; await saveComing(); cookie = setCookie(COMING_COOKIE, ns.key, 8 * 86400); }
+  if (ok && undo && mine) { c.count = Math.max(0, c.count - 1); await saveComing(); cookie = setCookie(COMING_COOKIE, "", 0); }
+  const h = new Headers(cors());
+  if (cookie) h.append("set-cookie", cookie);
+  if (!(req.headers.get("accept") ?? "").includes("application/json")) { // plain form post, no JavaScript
+    h.set("location", `${SITE}/#work-session`);
+    return new Response(null, { status: 303, headers: h });
+  }
+  h.set("content-type", "application/json");
+  return new Response(JSON.stringify({ coming: c.count >= SHOW_FROM ? c.count : null, you: undo ? false : (mine || !!cookie) }), { headers: h });
+}
+
+// Public door for calendars: opens the room from 10 minutes before the start; otherwise says when.
+function wsJoin() {
+  const ns = nextSession();
+  if (ns.live) return redirect(env("ROOM_WORK_SESSION"));
+  const when = new Date(ns.start).toLocaleString("en-US", { timeZone: WS_TZ, weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return page("Work session", `  <div class="intro"><h1>The work session isn’t open yet</h1>
+    <p>The next one is <time class="local" datetime="${new Date(ns.start).toISOString()}">${esc(when)} Pacific</time>. This link opens the room 10 minutes before it starts.</p></div>
+  <section><div class="actions"><a class="btn" href="/members/work-session.ics" download>Add to your calendar</a>
+  <a href="${SITE}/#work-session">About the work session</a></div></section>`, null);
+}
+
 // ---------- router ----------
 export { safeNext };
 export async function handler(req) {
@@ -529,6 +627,10 @@ export async function handler(req) {
   if (pathname === "/logout") return logout();
   if (pathname === "/hooks/tymeslot" && req.method === "POST") return tymeslotHook(req);
   if (pathname === "/free-access" && req.method === "POST") return freeAccess(req);
+  if (pathname === "/work-session/status") return wsStatus(req);
+  if (pathname === "/work-session/coming" && req.method === "POST") return wsComing(req, false);
+  if (pathname === "/work-session/not-coming" && req.method === "POST") return wsComing(req, true);
+  if (pathname === "/join") return wsJoin();
   const file = await serveStatic(pathname);
   if (file) return file;
 

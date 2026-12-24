@@ -193,3 +193,32 @@ test("free access form: emails hello@, honeypot, missing fields, rate limit", as
   assert(r.headers.get("location").endsWith("error=1") && sent.length === 6, "sixth in an hour is limited");
   delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
 });
+
+test("work session: count is hidden below 5, one per visitor, undo works, room opens only near start", async () => {
+  const { nextSession } = await import("./server.mjs");
+  // Wed 2026-12-30 10:00 PST = 18:00Z; an evening before is not live, 09:55 is.
+  const ns = nextSession(Date.parse("2026-12-29T20:00:00Z"));
+  assert(ns.key === "2026-12-30" && ns.start === Date.parse("2026-12-30T18:00:00Z") && !ns.live, "next session " + JSON.stringify(ns));
+  assert(nextSession(Date.parse("2026-12-30T17:55:00Z")).live, "live 5 min before");
+  assert(nextSession(Date.parse("2026-12-30T19:31:00Z")).key === "2027-01-06", "rolls over after the end");
+  assert(nextSession(Date.parse("2027-07-07T17:00:00Z")).start === Date.parse("2027-07-07T17:00:00Z"), "summer time");
+
+  const post = (path, cookie, ip = "1.1.1.1", origin = "https://underpainting.club") => handler(new Request("https://members.test" + path, {
+    method: "POST", headers: { accept: "application/json", origin, "fly-client-ip": ip, ...(cookie ? { cookie } : {}) } }));
+  const r1 = await post("/work-session/coming");
+  const j1 = await r1.json(), me = cookieOf(r1, "up_coming");
+  assert(j1.you === true && j1.coming === null, "first person: no number shown " + JSON.stringify(j1));
+  const again = await (await post("/work-session/coming", me)).json();
+  assert(again.coming === null, "second click from same visitor doesn't count");
+  for (let i = 2; i <= 5; i++) await post("/work-session/coming", null, "2.2.2." + i);
+  const st = await (await handler(new Request("https://members.test/work-session/status", { headers: { cookie: me } }))).json();
+  assert(st.coming === 5 && st.you === true, "5 shown " + JSON.stringify(st));
+  const undo = await (await post("/work-session/not-coming", me)).json();
+  assert(undo.coming === null && undo.you === false, "undo drops below 5");
+  assert((await post("/work-session/coming", null, "3.3.3.3", "https://evil.test")).status === 403, "other sites can't add");
+  const form = await handler(new Request("https://members.test/work-session/coming", { method: "POST", headers: { "fly-client-ip": "4.4.4.4" } }));
+  assert(form.status === 303 && form.headers.get("location") === "https://underpainting.club/#work-session", "no-JS form goes back");
+  const join = await handler(new Request("https://members.test/join"));
+  const ok = join.status === 302 ? join.headers.get("location") === "https://example.daily.co/ws-test" : (await join.text()).includes("isn’t open yet");
+  assert(ok, "join page");
+});

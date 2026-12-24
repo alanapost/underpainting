@@ -7,7 +7,7 @@
 <meta name="description" content="Help to set up and improve the way you get things done, mostly on your own: a free weekly work session, a plan, and 1:1 calls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237c3f25'/%3E%3Cpath transform='translate%284.634 25.811%29 scale%280.03206 -0.03206%29' fill='%23f2ece1' d='M572 510Q572 560 549.5 586.5Q527 613 483 613Q480 613 480.0 619.0Q480 625 483 625Q506 625 531.0 623.5Q556 622 585 622Q610 622 634.5 623.5Q659 625 680 625Q682 625 682.0 619.0Q682 613 680 613Q640 613 619.5 586.5Q599 560 599 510V227Q599 152 569.0 98.0Q539 44 485.0 15.5Q431 -13 359 -13Q285 -13 229.0 15.5Q173 44 142.0 97.0Q111 150 111 223V544Q111 573 105.0 587.5Q99 602 81.5 607.5Q64 613 30 613Q27 613 27.0 619.0Q27 625 30 625Q55 625 85.0 623.5Q115 622 150 622Q186 622 216.5 623.5Q247 625 270 625Q273 625 273.0 619.0Q273 613 270 613Q236 613 218.5 607.0Q201 601 195.5 586.0Q190 571 190 542V258Q190 138 242.0 78.5Q294 19 386 19Q474 19 523.0 73.5Q572 128 572 226Z'/%3E%3C/svg%3E">
 <!--
-  No external requests on purpose: no outside fonts, scripts, analytics or cookies. places.js is local.
+  No external requests on purpose: no outside fonts, scripts, analytics or cookies. places.js and work-session.js are local; work-session.js asks members.underpainting.club for the week's count (no cookies unless you click).
   PLACEHOLDERS to replace before launch are marked TODO.
 -->
 <style>
@@ -61,6 +61,10 @@
   }
   .btn.primary { background: var(--accent); color: var(--accent-ink); }
   .btn.ghost { color: var(--accent); background: transparent; }
+  button.btn { cursor: pointer; }
+  .coming { margin: 1.25rem 0 1rem; }
+  .coming p { margin: 0 0 .75rem; }
+  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
   ul.plain { list-style: none; padding: 0; margin: 0; }
   ul.plain li { padding: .6rem 0 .6rem 1.4rem; position: relative; }
   ul.plain li::before { content: ""; position: absolute; left: 0; top: 1.15rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent); opacity: .7; }
@@ -237,7 +241,12 @@
     <p>The half-finished ideas, the bill you keep forgetting, the page you meant to fix: put them all in, and stop carrying them in your head. Open it and you see the few things that matter now. The rest stays out of the way until you need it. Every week you pick one thing to finish, so you never start from a blank page. It’s yours, and you can take everything with you. If your membership includes 1:1 calls, you work on it together.</p>
     <h3 id="work-session">An hour of company every week <span class="muted">(free for everyone)</span></h3>
     <p>Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern), on video. It opens with how last week’s plans went and what everyone is working on today. Then an hour of work side by side. To close, everyone names one thing they’ll do by next Wednesday. If you want to talk something through, stay for the last 10 minutes. It’s free.</p>
-    <p><a href="mailto:hello@underpainting.club?subject=Sign%20me%20up%20for%20the%20weekly%20work%20session">Sign up for the work session</a></p>
+    <p>No sign-up. Add it to your calendar, and the event has the link to join.</p>
+    <form class="coming" id="coming" method="post" action="https://members.underpainting.club/work-session/coming">
+      <p id="coming-text" hidden></p>
+      <button class="btn primary" id="coming-btn" type="submit">I’ll come this week</button>
+    </form>
+    <p><a href="/members/work-session.ics" download>Add to your calendar</a> · <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Underpainting%20work%20session&amp;dates=20261230T100000/20261230T113000&amp;ctz=America/Los_Angeles&amp;recur=RRULE:FREQ%3DWEEKLY;BYDAY%3DWE&amp;location=https://members.underpainting.club/join&amp;details=Say%20what%20you%E2%80%99re%20working%20on%2C%20then%20work%20side%20by%20side%20for%20an%20hour.%20Join%3A%20https%3A%2F%2Fmembers.underpainting.club%2Fjoin%20(opens%2010%20minutes%20before%20the%20start)">Google Calendar</a></p>
     <h3>Someone to call over when you’re stuck <span class="muted">($150 membership)</span></h3>
     <p>Focused attention: two 45-minute 1:1 calls a month. You talk it out, find the real problem, and work out how to fix it yourself. You also look at your whole setup together: how you plan, the tools you use, what you’re trying to build or fix. You work out the smallest next step, what you didn’t know you needed, and when it’s time to ask a lawyer or an accountant. If you’re building your own tool with AI, you get help to make it work. Messages between calls get an answer within two working days.</p>
   </section>
@@ -259,8 +268,8 @@
       <div class="card tier">
         <h3>Work session</h3>
         <div class="price">Free</div>
-        <p class="muted">Sign up once, come when you can.</p>
-        <a class="btn ghost" href="#work-session">Sign up</a>
+        <p class="muted">Add it to your calendar, come when you can.</p>
+        <a class="btn ghost" href="#work-session">Add it</a>
       </div>
       <div class="card tier">
         <h3>Community</h3>
@@ -316,6 +325,7 @@
 </footer>
 
 <script src="/places.js"></script>
+<script src="/work-session.js" defer></script>
 </body>
 </html>
 

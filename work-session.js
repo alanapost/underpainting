@@ -1,0 +1,47 @@
+// Work session on the home page: "I'll come this week", the count once it's 5 or more,
+// and who's in the room while it's on. The members app keeps one number per week and
+// resets it after each session. Without JavaScript the button is a plain form post.
+(function () {
+  var API = 'https://members.underpainting.club/work-session/';
+  var form = document.getElementById('coming'), text = document.getElementById('coming-text'), btn = document.getElementById('coming-btn');
+  if (!form || !window.fetch) return;
+  var people = function (n) { return n === 1 ? '1 person' : n + ' people'; };
+  var day = function (iso) { return new Date(iso).toLocaleDateString([], { weekday: 'long' }); };
+  var state = null;
+
+  function show(s) {
+    state = s;
+    var msg = '';
+    if (s.live) {
+      msg = 'Happening now.' + (s.online ? ' ' + people(s.online) + ' in the room.' : '');
+      btn.textContent = 'Join now';
+    } else if (s.you) {
+      msg = 'You’re on the list. See you ' + day(s.start) + '.' + (s.coming ? ' ' + people(s.coming) + ' are planning to come.' : '');
+      btn.textContent = 'Can’t make it after all';
+      btn.className = 'linkish';
+    } else {
+      if (s.coming) msg = people(s.coming) + ' are planning to come this ' + day(s.start) + '. See you there?';
+      btn.textContent = 'I’ll come this week';
+      btn.className = 'btn primary';
+    }
+    text.textContent = msg;
+    text.hidden = !msg;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!state) return form.submit();
+    if (state.live) { window.location.href = 'https://members.underpainting.club/join'; return; }
+    btn.disabled = true;
+    fetch(API + (state.you ? 'not-coming' : 'coming'), { method: 'POST', credentials: 'include', headers: { accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { state.you = j.you; state.coming = j.coming; show(state); })
+      .catch(function () {})
+      .then(function () { btn.disabled = false; });
+  });
+
+  fetch(API + 'status', { credentials: 'include' })
+    .then(function (r) { return r.json(); })
+    .then(show)
+    .catch(function () { /* the plain form still works */ });
+})();
