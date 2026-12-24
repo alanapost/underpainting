@@ -31,6 +31,9 @@
       if (cal) cal.hidden = true;
       document.body.dataset.live = '1';
     } else {
+      // Outside studio time the room is empty: send the button to the door page, which says when it opens.
+      var j = document.getElementById('ws-join');
+      if (j) { j.href = '/join'; j.onclick = null; }
       when.textContent = new Date(start).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + ', ' + t(start) + '\u2013' + t(end, { timeZoneName: 'short' });
     }
   } catch (e) { /* keep the plain-text time */ }

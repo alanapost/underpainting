@@ -10,8 +10,6 @@ process.env.ROOM_ONE_TO_ONE = "https://example.daily.co/oo-test";
 process.env.DAILY_API_KEY = "dk";
 process.env.ROOM_INTRO = "https://example.daily.co/ic-test";
 const dailyCalls = [];
-process.env.VIKUNJA_URL = "https://vk.test";
-process.env.VIKUNJA_TOKEN = "vt";
 process.env.TYMESLOT_WEBHOOK_TOKEN = "hooktok";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,15 +31,6 @@ globalThis.fetch = (input) => {
     if (u.endsWith("/meeting-tokens")) return json({ token: "tok123" });
   }
   if (u === "https://idp.test/userinfo") return json({ sub: "u1", email: "m@test", given_name: "Sam", preferred_username: "Sam P", groups });
-  if (u.startsWith("https://vk.test/api/v1/")) {
-    const path = u.slice("https://vk.test/api/v1".length);
-    if (path.startsWith("/projects?")) return json([{ id: 1, title: "Backlog" }, { id: 7, title: "Sam" }]);
-    if (path === "/projects/1/users") return json([]);
-    if (path === "/projects/7/users") return json([{ id: 3, username: "sam-p", permission: 1 }]);
-    if (path === "/projects/7/views") return json([{ id: 30, view_kind: "list" }, { id: 31, view_kind: "kanban" }]);
-    if (path === "/projects/7/views/31/tasks") return json([{ title: "Later", tasks: [{ id: 50, title: "Someday" }] }, { title: "Next", tasks: [{ id: 42, title: "Pick a name" }] }, { title: "Now", tasks: [{ id: 41, title: "Draft the <intro>" }] }]);
-    if (path.startsWith("/projects/7/tasks?")) return json([{ id: 41, title: "Draft the <intro>" }, { id: 42, title: "Pick a name" }]);
-  }
   return Promise.reject(new Error("unexpected fetch " + u));
 };
 
@@ -128,13 +117,13 @@ test("sign-in never redirects off-site", () => {
   assert(safeNext("/one-on-one?x=1") === "/one-on-one?x=1", "same-site kept");
 });
 
-test("home shows the member's own next steps from their plan", async () => {
+test("home settings name what each link does, and the plan link opens the plan", async () => {
   groups = ["community"];
   const c = await signIn();
   const r = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
-  assert(r.includes("https://vk.test/tasks/41") && r.includes("Draft the &lt;intro&gt;"), "steps listed and escaped");
-  assert(r.includes("https://vk.test/projects/7"), "links their project");
-  assert(r.indexOf("tasks/41") < r.indexOf("tasks/42") && !r.includes("Someday"), "Now first, then Next; Later left out");
+  assert(r.includes('href="https://plan.underpainting.club">Open your plan'), "plan link");
+  assert(!r.includes("/user/settings") && !/\bwe\b/i.test(r.replace(/<[^>]+>/g, " ")), "no old plan settings row, no 'we'");
+  assert(r.includes("Chat notifications") && r.includes("Close your account"), "action labels");
 });
 
 import { createHmac } from "node:crypto";

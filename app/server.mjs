@@ -12,8 +12,6 @@ import { connect as tlsConnect } from "node:tls";
 //   SESSION_SECRET      32+ random characters
 //   ROOM_WORK_SESSION, ROOM_ONE_TO_ONE   Daily room URLs (kept out of the public repo)
 //   ROOM_INTRO          optional; intro-call room, listed on /host
-//   VIKUNJA_TOKEN       optional; read-only token (projects + tasks) of the account that owns members' plans
-//   VIKUNJA_URL (default https://plan.underpainting.club)
 //   TYMESLOT_WEBHOOK_TOKEN  optional; token set on Tymeslot's webhook to POST /hooks/tymeslot
 //   DATA_DIR (default /data; a Fly volume) holds bookings.json
 //   SESSIONS_PER_MONTH (default 2)
@@ -183,61 +181,6 @@ function sessionBlock(room) {
     <div class="stage" id="ws-stage"></div>`;
 }
 
-// ---------- plan next steps (Vikunja, read-only; fails quietly to just the link) ----------
-const VIKUNJA = process.env.VIKUNJA_URL ?? "https://plan.underpainting.club";
-let planMap = { at: 0, projects: [] }; // [{ id, people: [{ username, email }] }], cached 10 min
-
-async function vk(path) {
-  const r = await fetch(`${VIKUNJA}/api/v1${path}`, { headers: { authorization: `Bearer ${process.env.VIKUNJA_TOKEN}` }, signal: AbortSignal.timeout(4000) });
-  if (!r.ok) throw new Error(`Vikunja ${path} ${r.status}`);
-  return r.json();
-}
-
-async function findPlan(s) {
-  if (Date.now() - planMap.at > 600e3) {
-    const projects = await vk("/projects?per_page=100");
-    const withPeople = await Promise.all(projects.map(async (p) => ({ id: p.id, people: await vk(`/projects/${p.id}/users`).catch(() => []) })));
-    planMap = { at: Date.now(), projects: withPeople };
-  }
-  const user = (s.user ?? "").replace(/ /g, "-").toLowerCase(), email = (s.email ?? "").toLowerCase();
-  return planMap.projects.find((p) => p.people.some((u) =>
-    (user && (u.username ?? "").toLowerCase() === user) || (email && (u.email ?? "").toLowerCase() === email)));
-}
-
-async function nextSteps(s) {
-  if (!process.env.VIKUNJA_TOKEN) return null;
-  try {
-    const p = await findPlan(s);
-    if (!p) return null;
-    // Prefer the Plan board: "Now" cards, then "Next", in board order.
-    const views = await vk(`/projects/${p.id}/views`).catch(() => []);
-    const board = views.find((v) => v.view_kind === "kanban");
-    if (board) {
-      const buckets = await vk(`/projects/${p.id}/views/${board.id}/tasks`).catch(() => null);
-      if (Array.isArray(buckets)) {
-        const pick = (name) => (buckets.find((b) => (b.title ?? "").trim().toLowerCase() === name)?.tasks ?? []).filter((t) => !t.done);
-        const tasks = [...pick("now"), ...pick("next")];
-        if (buckets.some((b) => /^(now|next)$/i.test((b.title ?? "").trim()))) return { project: p.id, tasks: tasks.slice(0, 3) };
-      }
-    }
-    const q = new URLSearchParams({ filter: "done = false", per_page: "3" });
-    q.append("sort_by", "due_date"); q.append("order_by", "asc"); q.append("sort_by", "position"); q.append("order_by", "asc");
-    const tasks = await vk(`/projects/${p.id}/tasks?${q}`);
-    return { project: p.id, tasks: (tasks ?? []).slice(0, 3) };
-  } catch (e) {
-    console.error(String(e));
-    return null;
-  }
-}
-
-function planBlock(steps) {
-  if (!steps) return `      <p class="muted">Your next steps, and what’s done.</p>
-      <p class="go"><a href="${LINKS.plan}">Open your plan</a></p>`;
-  const items = steps.tasks.map((t) => `        <li><a href="${VIKUNJA}/tasks/${t.id}">${esc(t.title ?? "")}</a></li>`).join("\n");
-  return `${items ? `      <ul class="steps">\n${items}\n      </ul>` : `      <p class="muted">Nothing open right now.</p>`}
-      <p class="go"><a href="${VIKUNJA}/projects/${steps.project}">Open your plan</a></p>`;
-}
-
 async function home(s) {
   const one = hasOne(s);
   const ones = await myOnes(s);
@@ -248,7 +191,8 @@ async function home(s) {
   <section class="cols">
     <div>
       <h2>Plan</h2>
-${planBlock(await nextSteps(s))}
+      <p class="muted">Everything you’re working on, and the few things that matter now.</p>
+      <p class="go"><a href="${LINKS.plan}">Open your plan</a></p>
     </div>
     <div>
       <h2>Chat</h2>
@@ -268,12 +212,11 @@ ${isAdmin(s) ? `    <p class="note"><a href="/host">Host links</a> (only you see
   <section>
     <h2>Settings</h2>
     <ul class="links">
-      <li><a href="${ISSUER}/settings/account"><span>Sign-in</span><span>Passkeys and email</span></a></li>
-      <li><a href="${LINKS.billing}"><span>Membership</span><span>Card, plan or cancel</span></a></li>
-      <li><a href="${LINKS.chat}/account/preferences"><span>Chat</span><span>Notifications and profile</span></a></li>
-${one ? `      <li><a href="${LINKS.plan}/user/settings/general"><span>Plan</span><span>Name, email reminders, time zone</span></a></li>
-      <li><a href="/one-on-one#book"><span>Scheduling</span><span>Book; reschedule from your booking email</span></a></li>` : ""}
-      <li><a href="mailto:hello@underpainting.club?subject=Please%20delete%20my%20account"><span>Delete account</span><span>We remove you everywhere</span></a></li>
+      <li><a href="${ISSUER}/settings/account"><span>Sign-in</span><span>Your passkeys and account details</span></a></li>
+      <li><a href="${LINKS.billing}"><span>Membership</span><span>Change your card or cancel</span></a></li>
+      <li><a href="${LINKS.chat}/account/preferences"><span>Chat notifications</span><span>Choose when the chat lets you know</span></a></li>
+${one ? `      <li><a href="/one-on-one#book"><span>1:1 calls</span><span>Book a call; reschedule from your booking email</span></a></li>` : ""}
+      <li><a href="mailto:hello@underpainting.club?subject=Please%20delete%20my%20account"><span>Close your account</span><span>Ask by email</span></a></li>
     </ul>
   </section>`;
   return page("Members", body, s, 200,
@@ -421,7 +364,7 @@ function notMember(s) {
   return page("Membership", `  <div class="intro"><h1>No active membership</h1>
     <p>You’re signed in as ${esc(s.email)}, but this account isn’t linked to a membership yet.</p></div>
   <section><div class="actions"><a class="btn" href="https://underpainting.club/#membership">See membership</a>
-  <a href="${LINKS.contact}">Email us</a></div></section>`, s, 403);
+  <a href="${LINKS.contact}">Ask by email</a></div></section>`, s, 403);
 }
 
 // ---------- static files from the repo (styles, scripts, fonts, brand) ----------
