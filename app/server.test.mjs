@@ -405,9 +405,10 @@ test("members page: menu matches the page; host start is for admins only", async
   groups = ["community"];
   const c = await signIn();
   const r = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
-  const order = ['href="/#plan"', 'href="/#studio"', 'href="/#chat"', 'href="/#account"'].map((h) => r.indexOf(h));
+  const nav = r.slice(r.indexOf('class="mnav"'), r.indexOf("</nav>"));
+  const order = ['href="https://plan.underpainting.club"', 'href="/#studio"', 'href="https://chat.underpainting.club"', 'href="/#account"'].map((h) => nav.indexOf(h));
   assert(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), "menu order");
-  assert(!r.includes('href="/#ones"') && r.includes("Add 1:1 calls") && r.includes("Settings in other tools"), "community account section");
+  assert(!nav.includes('href="/one-on-one"') && r.includes("Add 1:1 calls") && r.includes("Settings in other tools"), "community account section");
   const h = await handler(new Request("https://members.test/host/studio-time", { headers: { cookie: c } }));
   assert(h.status === 302 && h.headers.get("location") === "/", "non-admin can't start as host");
   groups = ["admin"];

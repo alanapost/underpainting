@@ -177,13 +177,13 @@ const ptDay = (t) => new Date(t).toLocaleDateString("en-US", { timeZone: WS_TZ, 
 const wsRange = (ns) => `${ptDay(ns.start)}, ${ptTime(ns.start)}–${ptTime(ns.end)} Pacific`;
 const inRoomText = (n) => (n && n >= 2 ? ` ${n} people are in the room.` : "");
 
-// Signed-in menu: the same items, in the same order, as the members page.
+// Signed-in menu: the same items, in the same order, as the members page. Plan and Chat open the tools themselves.
 function memberNav(s) {
   const dot = nextSession().live ? `<span class="ndot" title="Open now"></span>` : "";
   return `<nav class="mnav" aria-label="Members">
-      <a href="/#plan">Plan</a>
+      <a href="${LINKS.plan}">Plan</a>
       <a href="/#studio">Studio time${dot}</a>
-${hasOne(s) ? `      <a href="/#ones">1:1s</a>\n` : ""}      <a href="/#chat">Chat</a>
+${hasOne(s) ? `      <a href="/one-on-one">1:1s</a>\n` : ""}      <a href="${LINKS.chat}">Chat</a>
       <a href="/#account">Account</a>
       <a class="out" href="/logout">Sign out</a>
     </nav>`;
