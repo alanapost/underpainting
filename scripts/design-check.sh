@@ -56,6 +56,18 @@ for f in $PAGES places.js work-session.js; do
   [ -n "$m" ] && flag "$f links to a domain not on the approved list: $m"
 done
 
+# T12 Same frame on every page (user, 2026-12-24, after the influences page shipped without it): each public page opens
+# with the home page's menu and dark picture band. A page that doesn't yet is listed in FRAME_EXCEPTIONS with a reason.
+FRAME_EXCEPTIONS="free-access/index.html"   # older form page, built before the new look; to be brought in line
+for f in $PAGES; do
+  [ -f "$f" ] || continue
+  grep -qx "$f" <<<"$(tr ' ' '\n' <<<"$FRAME_EXCEPTIONS")" && continue
+  grep -q '<header class="top' "$f" || flag "$f has no shared top menu (copy header.top from index.html)"
+  grep -q 'class="hero' "$f" || flag "$f has no picture band (copy the .hero band from index.html; inner pages use .hero.band)"
+  for l in 'Studio time' 'Prices' 'Questions' 'Member login'; do grep -q ">$l<" "$f" || flag "$f menu is missing \"$l\""; done
+  [ "$f" != index.html ] && grep -q 'class="under"' "$f" && flag "$f uses the layered brand mark; pages use the plain wordmark (the layered one is for brand/ only; index.html keeps a hidden copy)"
+done
+
 # T10 Style budget (DESIGN.md "Style reference"): distinct font sizes and hex colors per stylesheet may only go down.
 # When you merge styles down, lower the numbers here in the same commit. Never raise them without a DESIGN.md change.
 budget() { # file  max-font-sizes  max-colors  css

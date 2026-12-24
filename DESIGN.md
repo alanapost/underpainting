@@ -66,7 +66,7 @@ The small set of styles every page is built from. Check a design against this li
 - Hover and keyboard focus: the charcoal sweep behind the link. No underline change, no motion.
 - Icons (Live 2026-12-24, home footer background switch): Lucide only (lucide.dev, ISC license). Paste the SVG into the page; never load it from another site. Size 1em so it sits on the text line (`.icon`, centered on the capital letters), color follows the text, stroke 2. An icon goes next to words, or has an `aria-label` when it stands alone. At most one icon per line. Never use an icon only to decorate.
   - Planned, not built: `arrow-up-right` after a link that opens another tool (members page account links, "Opens your billing page on Stripe"); `calendar-plus` on "Add studio time to your calendar". Not planned: icons in menus or headings, or in place of the text-link arrow.
-- Inner page top (Live 2026-12-24, `/influences/`): light ground, the layered wordmark linking home, then page title and one lede line. No picture band.
+- Inner page top (Live 2026-12-24, `/influences/`): the same menu and dark picture band as the home page, shortened (not full screen), with the plain wordmark "Underpainting" at the left of the menu linking home. Page title and one lede line in the band. The layered two-colour mark is for `brand/` only, never on pages. Test T12 checks every public page for the menu and band.
 - Picture in a row (Live 2026-12-24, `/influences/`): under the row's text, at most 20rem wide, caption 14px muted with credit and license. At most one per row; most rows have none. A moving picture plays once when it scrolls into view, never for people who ask for less motion, and ends on a still frame; it is the page's one moving thing.
 - Live dot: green, only while studio time is open. Open-now pill: bottom of the window, only while studio time is open.
 
@@ -74,6 +74,10 @@ The small set of styles every page is built from. Check a design against this li
 
 - `brand/` is an internal reference page: it names tools and shows color chips on purpose. Not scanned.
 - Pricing tiers on the landing page use three bordered boxes. Side-by-side tiers are a real comparison, so this is allowed for now; revisit if the page feels boxy (T6).
+
+## Building a new page
+
+Start from a copy of `index.html`'s menu, picture band and footer, then add rows. Before publishing, put screenshots of the new page and the home page side by side, on a phone and a desktop, and check the frame matches. If a page seems to need a different frame, ask the owner first; don't write a new variant into this file to fit the build.
 
 ## Changing this file
 

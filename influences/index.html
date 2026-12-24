@@ -173,32 +173,47 @@ footer a { color: var(--muted); }
 .bgswap:hover, .bgswap:focus-visible { color: var(--ink); }
 .nowrap { white-space: nowrap; }
 .invite [role=status], .coming [role=status] { margin-top: var(--s3); }
-/* influences page: a plain light page built from the home page parts (gallery rows, small credits) */
-.page-top { padding: var(--s3) 0; }
-.page-top .mark { font-size: 1.75rem; }
-.intro { padding: var(--s5) 0 var(--s4); }
-.intro h1 { font-size: clamp(2.8rem, 7vw, 5rem); line-height: 1; margin-bottom: var(--s3); text-box: trim-both cap alphabetic; }
-.intro .lede { text-box: trim-both cap alphabetic; }
-section.list { padding: 0 0 var(--s6); }
+/* why: the X-ray fills the first screen; the wash keeps the left side dark for the text */
+.ground img { inset: 0; width: 100%; height: 100%; right: auto; top: 0; object-fit: cover; object-position: 50% 72%; transform: none; -webkit-mask: none; mask: none; filter: brightness(.85) saturate(1); }
+.ground::before { background: linear-gradient(90deg, rgba(23,17,14,.94) 0%, rgba(23,17,14,.78) 35%, rgba(23,17,14,.25) 70%, rgba(23,17,14,.1) 100%); }
+@media (max-width: 48rem) { .ground img { width: 100%; right: auto; top: 0; object-position: 80% 40%; filter: brightness(.7); } .ground::before { background: linear-gradient(180deg, rgba(23,17,14,.35) 0%, rgba(23,17,14,.8) 45%, rgba(23,17,14,.94) 100%); } }
+.hero.alt .ground img { object-position: 50% 50%; }
+/* influences page: the home page's dark picture band, shortened, then the same gallery rows */
+.hero.band { position: relative; min-height: 0; }
+.band .hero-in { padding-top: 9rem; padding-bottom: var(--s5); }
+.band h1 { font-size: clamp(2.8rem, 7vw, 5rem); line-height: 1; letter-spacing: -.01em; margin-bottom: var(--s3); text-box: trim-both cap alphabetic; }
+.band .lede { max-width: 34rem; color: #e9ddcf; text-box: trim-both cap alphabetic; }
+/* inner pages show the wordmark at the left of the menu, linking home */
+.inner .bar { justify-content: space-between; }
+.inner .home { font: 500 1.5rem/1 'Cormorant Garamond', Garamond, Georgia, serif; color: #f6efe4; text-decoration: none; }
+section.list { padding-top: var(--s5); }
 .item .source { font-size: 15px; }
 /* one picture per entry at most; it sits under the text, never full width */
 .item figure { margin: var(--s1) 0 0; max-width: 20rem; }
-.item figure video, .item figure img { width: 100%; height: auto; background: var(--paper); }
+.item figure video { width: 100%; height: auto; background: var(--paper); }
 .item figcaption { margin-top: var(--s1); font-size: 14px; color: var(--muted); text-box: trim-both cap alphabetic; }
 .item q { quotes: "“" "”" "‘" "’"; }
+@media (max-width: 48rem) { .band .hero-in { padding-top: 12rem; } }
 
 </style>
 </head>
 <body>
-<header class="page-top">
-  <div class="wrap">
-    <a class="mark" href="/" aria-label="Underpainting, home page"><span class="under" aria-hidden="true">Underpainting</span><span class="over">Underpainting</span></a>
+<header class="top inner">
+  <div class="wrap bar">
+    <a class="home" href="/">Underpainting</a>
+    <nav aria-label="Site">
+      <a href="/#work-session">Studio time</a>
+      <a href="/#membership">Prices</a>
+      <a href="/#questions">Questions</a>
+      <a class="login" href="https://members.underpainting.club">Member login</a>
+    </nav>
   </div>
 </header>
 
 <main>
-  <section class="intro">
-    <div class="wrap">
+  <section class="hero band">
+    <div class="ground" aria-hidden="true"><img src="/images/hero.jpg" alt="" decoding="async"></div>
+    <div class="wrap hero-in">
       <h1>What shapes this</h1>
       <p class="lede">Influences on how I think about purpose, meaning, will, and creativity within constraints.</p>
     </div>
