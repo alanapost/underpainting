@@ -188,8 +188,9 @@ footer a { color: var(--muted); }
 .inner .home { font: 500 1.5rem/1 'Cormorant Garamond', Garamond, Georgia, serif; color: #f6efe4; text-decoration: none; }
 section.list { padding-top: var(--s5); }
 .item .source { font-size: 15px; }
-/* one picture per entry at most; it sits under the text, never full width */
-.item figure { margin: var(--s1) 0 0; max-width: 20rem; }
+/* one picture per entry at most: under the heading on phones, and in the left column under the heading on wide screens */
+.item figure { margin: 0; max-width: 20rem; }
+@media (min-width: 52rem) { .kit .item:has(figure) { grid-template-rows: auto 1fr; } .item:has(figure) h3 { grid-column: 1; grid-row: 1; } .item:has(figure) .body { grid-column: 2; grid-row: 1 / span 2; align-content: start; } .item figure { grid-column: 1; grid-row: 2; } }
 .item figure video { width: 100%; height: auto; background: var(--paper); }
 .item figcaption { margin-top: var(--s1); font-size: 14px; color: var(--muted); text-box: trim-both cap alphabetic; }
 .item q { quotes: "“" "”" "‘" "’"; }
@@ -224,15 +225,15 @@ section.list { padding-top: var(--s5); }
 
       <div class="item">
         <h3>Ferdinand Bauer’s colour code <span class="for">art</span></h3>
+        <figure>
+          <video class="once" muted playsinline preload="metadata" poster="/images/influences/bauer-parrot.jpg" width="400" height="496" aria-label="A pencil sketch of a parrot, covered in small colour numbers, is replaced from top to bottom by the finished painting: a green parrot with a black head and a yellow collar.">
+            <source src="/images/influences/bauer-parrot.mp4" type="video/mp4">
+          </video>
+          <figcaption>Bauer’s pencil sketch becoming his finished painting. Animation: State Library of NSW, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <button class="linkbtn again" type="button" hidden>Play again</button></figcaption>
+        </figure>
         <div class="body">
           <p>On a voyage around Australia in the early 1800s, there was no time to paint. So Bauer drew in pencil and wrote a number from his own colour chart on every patch: hundreds of shades, kept in his head. Years later he painted the finished pictures from those numbers. The quick, rough first layer did the hard part.</p>
           <p class="source"><a href="https://dxlab.sl.nsw.gov.au/blog/building-painting-by-numbers-2/">Painting by Numbers, State Library of NSW</a></p>
-          <figure>
-            <video class="once" muted playsinline preload="metadata" poster="/images/influences/bauer-parrot.jpg" width="400" height="496" aria-label="A pencil sketch of a parrot, covered in small colour numbers, is replaced from top to bottom by the finished painting: a green parrot with a black head and a yellow collar.">
-              <source src="/images/influences/bauer-parrot.mp4" type="video/mp4">
-            </video>
-            <figcaption>Bauer’s pencil sketch becoming his finished painting. Animation: State Library of NSW, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <button class="linkbtn again" type="button" hidden>Play again</button></figcaption>
-          </figure>
         </div>
       </div>
 
