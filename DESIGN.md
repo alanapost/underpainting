@@ -7,13 +7,13 @@ Sources: the user's own design feedback (2026-11-08 onward) and section 4 of "Th
 ## Principles
 
 1. **Every visual move has a reason.** A border, gradient, animation or extra style must show state or hierarchy. "It looked too plain" is not a reason. Calm and plain is the goal.
-2. **Space and type do the structuring.** Single column, a consistent spacing scale, at most two type styles per page. No rows of identical bordered cards.
+2. **Space and type do the structuring.** A consistent spacing scale, at most two type styles per page. No rows of identical bordered cards. Fewer elements, each spaced well: the space above and below a line of text must look equal, so measure it on phone and desktop (the home page trims text boxes with `text-box` to make this exact). If an element can't be spaced well, leave it out.
 3. **One primary action per view.** One button; everything else is a text link.
 4. **Talk about the reader's work, not the tools.** Say "your plan", not the app's name or "board". Don't name hosting, sign-in or AI tools in public copy.
 5. **Plain, direct words.** "I" and "you", never "we/us". No hype verbs (elevate, supercharge, unlock, seamless). Simple, and not sounding like AI. "Coaching" appears once, in the FAQ only.
 6. **Labels only when something is live or unusual.** No status pills, tags, eyebrow labels or monospace numbers for decoration. Mark a state only if it changes or needs attention.
-7. **No emoji in headings or buttons.** Icons only when they do a job, monochrome, matching the text color. No illustrations on the landing page.
-8. **No outside company unless the user said yes to it.** No links, scripts, fonts, embeds or names of Google or any other company the user hasn't approved. To the user, an unapproved one on the site is the same as the site being defaced. Approved now: Stripe (payments), UptimeRobot (status page). Self-hosted tools on underpainting.club subdomains are fine.
+7. **No emoji in headings or buttons.** Icons only when they do a job, monochrome, matching the text color. No drawn illustrations on the landing page. One picture is allowed in the home page's first screen: a real under-layer (underpainting, X-ray, underdrawing), tinted warm, with a credit in the footer (`images/CREDITS.md`). Later, the owner's own photos and drawings, or work by artists they know, with written permission and a credit.
+8. **No outside company unless the user said yes to it.** No links, scripts, fonts, embeds or names of Google or any other company the user hasn't approved. To the user, an unapproved one on the site is the same as the site being defaced. Approved now: Stripe (payments), UptimeRobot (status page), Belvedere (picture credit link only). Self-hosted tools on underpainting.club subdomains are fine.
 
 ## Tests
 

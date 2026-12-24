@@ -4,338 +4,316 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Underpainting · the plan underneath your plan</title>
+
 <meta name="description" content="Help to set up and improve the way you get things done, mostly on your own: a free weekly work session, a plan, and 1:1 calls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237c3f25'/%3E%3Cpath transform='translate%284.634 25.811%29 scale%280.03206 -0.03206%29' fill='%23f2ece1' d='M572 510Q572 560 549.5 586.5Q527 613 483 613Q480 613 480.0 619.0Q480 625 483 625Q506 625 531.0 623.5Q556 622 585 622Q610 622 634.5 623.5Q659 625 680 625Q682 625 682.0 619.0Q682 613 680 613Q640 613 619.5 586.5Q599 560 599 510V227Q599 152 569.0 98.0Q539 44 485.0 15.5Q431 -13 359 -13Q285 -13 229.0 15.5Q173 44 142.0 97.0Q111 150 111 223V544Q111 573 105.0 587.5Q99 602 81.5 607.5Q64 613 30 613Q27 613 27.0 619.0Q27 625 30 625Q55 625 85.0 623.5Q115 622 150 622Q186 622 216.5 623.5Q247 625 270 625Q273 625 273.0 619.0Q273 613 270 613Q236 613 218.5 607.0Q201 601 195.5 586.0Q190 571 190 542V258Q190 138 242.0 78.5Q294 19 386 19Q474 19 523.0 73.5Q572 128 572 226Z'/%3E%3C/svg%3E">
 <!--
-  No external requests on purpose: no outside fonts, scripts, analytics or cookies. places.js and work-session.js are local; work-session.js asks members.underpainting.club for the week's count and sends the invite form (no cookies unless you say you're coming).
-  PLACEHOLDERS to replace before launch are marked TODO.
+  No external requests on purpose: no outside fonts, scripts, analytics or cookies. places.js and work-session.js are local.
+  Page picture: images/hero.jpg (credits in images/CREDITS.md; swap steps in OPS-RUNBOOK "Change the home page picture").
 -->
 <style>
-  :root {
-    --bg: #f2ece1;        /* gesso */
-    --paper: #f8f4ec;
-    --ink: #2a221d;       /* umber-black */
-    --muted: #6b5b4d;     /* raw umber */
-    --accent: #7c3f25;    /* deep burnt sienna */
-    --accent-ink: #fff;
-    --line: #e0d5c4;
-    --wash: #ece2d1;
-    --edge: #b7a690;
-    --umber: #5b3a24;     /* burnt umber */
-    --sienna-wash: #b5652f;
-    --verdaccio: #7d8456;
-    --ochre: #b98a3e;
-    --sanguine: #a24e33;  /* red chalk */
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1e1915; --paper: #27201b; --ink: #efe6da; --muted: #bba996;
-      --accent: #d08a5c; --accent-ink: #1e1915; --line: #3a3029; --wash: #2e251f; --edge: #6b5848; --umber: #dcc0a2; --sienna-wash: #c27a4c; --verdaccio: #a3aa78; --ochre: #c9a058; --sanguine: #d0805f;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 18px/1.6 Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
-  }
-  .wrap { max-width: 44rem; margin: 0 auto; padding: 0 1rem; }
-  header.top { padding: 1.25rem 0; }
-  header.top .wrap { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; }
-  .brand { font-weight: 700; letter-spacing: .02em; color: var(--ink); text-decoration: none; }
-  .top a.login { color: var(--muted); font: 15px system-ui, sans-serif; }
-  h1, h2, h3 { line-height: 1.2; font-weight: 700; }
-  h1 { font-size: clamp(2.4rem, 8vw, 3.6rem); margin: 2.5rem 0 .25rem; letter-spacing: -.01em; }
-  .tagline { font-size: 1.35rem; color: var(--accent); font-style: italic; margin: 0 0 1.5rem; }
-  .lede { font-size: 1.15rem; }
-  .bridge { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); margin: 0 0 1.5rem; }
-  h2 { font-size: 1.6rem; margin: 0 0 1rem; }
-  h3 { font-size: 1.15rem; margin: 0 0 .35rem; }
-  section { padding: 3rem 0; border-top: 1px solid var(--line); }
-  section.hero { border-top: 0; padding-top: 0; }
-  a { color: var(--accent); }
-  .btns { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-  .btn {
-    display: inline-block; padding: .75rem 1.2rem; border-radius: 0; text-decoration: none;
-    font: 600 16px/1.2 system-ui, sans-serif; border: 2px solid var(--accent);
-  }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); }
-  .btn.ghost { color: var(--accent); background: transparent; }
-  button.btn { cursor: pointer; }
-  .invite { margin: 1.25rem 0; }
-  .invite label { display: block; margin-bottom: .4rem; }
-  .invite .row { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .invite input[type=email] { flex: 1 1 14rem; padding: .7rem .8rem; font: inherit; border: 2px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
-  .invite .hp { position: absolute; left: -9999px; }
-  .small { font-size: 15px; margin-top: .5rem; }
-  .coming { margin: 1.25rem 0 1rem; }
-  .coming p { margin: 0 0 .75rem; }
-  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
-  ul.plain { list-style: none; padding: 0; margin: 0; }
-  ul.plain li { padding: .6rem 0 .6rem 1.4rem; position: relative; }
-  ul.plain li::before { content: ""; position: absolute; left: 0; top: 1.15rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent); opacity: .7; }
-  .parts { display: grid; gap: 1rem; }
-  .card { background: var(--paper); border: 1.5px solid var(--edge); border-radius: 0; padding: 1.25rem; }
-  .card p { margin: .25rem 0 0; }
-  .tiers { display: grid; gap: 1rem; }
-  @media (min-width: 40rem) { .tiers { grid-template-columns: repeat(3, 1fr); } }
-  .tier { display: flex; flex-direction: column; }
-  .tier .price { font-size: 1.8rem; font-weight: 700; margin: .25rem 0; }
-  .tier .price small { font-size: 1rem; font-weight: 400; color: var(--muted); }
-  .tier ul { padding-left: 1.1rem; margin: .5rem 0 1rem; font-size: 16px; flex: 1; }
-  .tier .btn { text-align: center; }
-  .note { background: var(--paper); border: 1.5px solid var(--edge); border-radius: 0; padding: 1rem 1.25rem; margin-top: 1.25rem; font-size: 16px; }
-  .fromto { list-style: none; padding: 0; margin: 0; }
-  .fromto li { display: grid; grid-template-columns: 1fr; gap: .15rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
-  .fromto .from { color: var(--muted); }
-  .fromto .arrow { color: var(--accent); font-family: system-ui, sans-serif; }
-  .fromto .to { font-weight: 700; }
-  .fromto span { text-wrap: balance; }
-  .fromto li:last-child { border-bottom: 0; }
-  @media (min-width: 48rem) {
-    .fromto { width: min(58rem, calc(100vw - 2rem)); position: relative; left: 50%; transform: translateX(-50%); }
-    .fromto li { grid-template-columns: 1fr 2.5rem 1fr; align-items: center; gap: .75rem; }
-    .fromto .from { text-align: right; }
-    .fromto .arrow { text-align: center; }
-  }
-  html, body { overflow-x: clip; }
-  section, .note { position: relative; }
-  section > *:not(.deco), .note > *:not(.deco) { position: relative; z-index: 1; }
-  .deco { position: absolute; z-index: 0; pointer-events: none; height: auto; }
-  .deco .wc { fill: var(--sienna-wash); opacity: .2; filter: url(#wc); }
-  .deco .wc.light { opacity: .13; }
-  .deco .wc.deep { opacity: .3; }
-  .deco .wc.verd { fill: var(--verdaccio); opacity: .28; }
-  .deco .sketch .guide { stroke-dasharray: 2 5; opacity: .6; }
-  .deco .sketch .rib { opacity: .7; }
-  .deco .sketch { fill: none; stroke: var(--sienna-wash); stroke-width: 1.4; stroke-linecap: round; opacity: .5; filter: url(#pencil); }
-  .deco-hero { width: 190px; top: -10px; right: -200px; }
-  .deco-layers { width: 300px; top: 1rem; left: -170px; }
-  .deco-who { width: 300px; top: 1.5rem; right: -190px; }
-  .deco-note { width: 240px; bottom: -30px; right: -50px; }
-  @media (max-width: 52rem) { .deco-hero { width: 84px; top: -14px; right: -14px; } .deco-layers { width: 200px; left: -90px; } .deco-who { width: 200px; right: -100px; } .deco-note { right: -60px; } .deco .sketch { opacity: .35; } }
-  .cake { margin: 0 0 1.75rem; display: grid; gap: 0; }
-  .cake .layer + .layer .slice { margin-top: -1.5px; }
-  .cake .top .slice { border-radius: 0; }
-  .cake .mid .slice { border-radius: 0; }
-  .cake .base .slice { border-radius: 0; }
-  .cake .layer { display: grid; grid-template-columns: 7.5rem 1fr; align-items: stretch; gap: .75rem; }
-  .cake .lname { align-self: center; text-align: left; font: 600 13px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .cake .slice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--paper); border: 1.5px solid var(--edge); border-radius: 0; overflow: hidden; min-height: 3.6rem; }
-  .cake .slice span { display: flex; align-items: center; justify-content: center; text-align: center; padding: .6rem .8rem; font: 600 13px/1.3 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
-  .cake .slice.split span + span { border-left: 1.5px solid var(--edge); }
-  .cake figcaption { text-align: left; color: var(--muted); font-size: 16px; margin: .6rem 0 0 8.25rem; text-wrap: pretty; }
-  @media (max-width: 30rem) { .cake .layer { grid-template-columns: 1fr; gap: .25rem; } .cake .layer + .layer { margin-top: .4rem; } .cake .layer + .layer .slice { margin-top: 0; }  .cake .lname { text-align: left; } .cake figcaption { margin-left: 0; } }
-  section { border-top: 0; }
-  section.break::before { content: ""; position: absolute; top: -6px; left: -1%; width: 102%; height: 12px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20700%2012%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27g%27%20x%3D%270%27%20y%3D%27-50%25%27%20width%3D%27100%25%27%20height%3D%27200%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%271.2%202.5%27%20numOctaves%3D%272%27%20seed%3D%273%27%20result%3D%27n%27/%3E%3CfeColorMatrix%20in%3D%27n%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20-1.6%201.5%27%20result%3D%27m%27/%3E%3CfeComposite%20in%3D%27SourceGraphic%27%20in2%3D%27m%27%20operator%3D%27in%27/%3E%3C/filter%3E%3C/defs%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%236f6862%27%20stroke-linecap%3D%27round%27%20filter%3D%27url%28%23g%29%27%3E%3Cpath%20d%3D%27M3%206.4%20C110%205.1%20220%207.2%20350%205.6%20S590%204.6%20664%206.9%27%20stroke-width%3D%271.4%27%20stroke-opacity%3D%27.75%27/%3E%3Cpath%20d%3D%27M58%207.4%20C190%206.2%20300%208%20455%206.3%20S610%205.9%20697%205.3%27%20stroke-width%3D%271%27%20stroke-opacity%3D%27.5%27/%3E%3Cpath%20d%3D%27M14%205%20L86%204.6%27%20stroke-width%3D%27.9%27%20stroke-opacity%3D%27.45%27/%3E%3C/g%3E%3C/svg%3E") no-repeat center / 100% 100%; pointer-events: none; }
-  footer { border-top: 0; }
-  body { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27360%27%3E%3Cfilter%20id%3D%27p%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.75%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27%20result%3D%27t%27/%3E%3CfeDiffuseLighting%20in%3D%27t%27%20lighting-color%3D%27%23fff%27%20surfaceScale%3D%271.1%27%20result%3D%27l%27%3E%3CfeDistantLight%20azimuth%3D%27225%27%20elevation%3D%2760%27/%3E%3C/feDiffuseLighting%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.03%27%20numOctaves%3D%272%27%20seed%3D%274%27%20stitchTiles%3D%27stitch%27%20result%3D%27m%27/%3E%3CfeColorMatrix%20in%3D%27m%27%20type%3D%27saturate%27%20values%3D%270%27%20result%3D%27mg%27/%3E%3CfeComponentTransfer%20in%3D%27mg%27%20result%3D%27mm%27%3E%3CfeFuncR%20type%3D%27linear%27%20slope%3D%27.35%27%20intercept%3D%27.7%27/%3E%3CfeFuncG%20type%3D%27linear%27%20slope%3D%27.35%27%20intercept%3D%27.7%27/%3E%3CfeFuncB%20type%3D%27linear%27%20slope%3D%27.35%27%20intercept%3D%27.7%27/%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270%27%20intercept%3D%271%27/%3E%3C/feComponentTransfer%3E%3CfeBlend%20in%3D%27l%27%20in2%3D%27mm%27%20mode%3D%27multiply%27%20result%3D%27b%27/%3E%3CfeColorMatrix%20in%3D%27b%27%20type%3D%27saturate%27%20values%3D%270%27%20result%3D%27g%27/%3E%3CfeComponentTransfer%20in%3D%27g%27%3E%3CfeFuncR%20type%3D%27linear%27%20slope%3D%27.2%27%20intercept%3D%27.82%27/%3E%3CfeFuncG%20type%3D%27linear%27%20slope%3D%27.2%27%20intercept%3D%27.82%27/%3E%3CfeFuncB%20type%3D%27linear%27%20slope%3D%27.2%27%20intercept%3D%27.82%27/%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270%27%20intercept%3D%271%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23p%29%27/%3E%3C/svg%3E"); background-size: 360px 360px; background-blend-mode: multiply; }
-  @media (prefers-color-scheme: dark) { body { background-blend-mode: soft-light; } }
-  details { border-bottom: 1px solid var(--line); padding: .8rem 0; }
-  summary { cursor: pointer; font-weight: 700; }
-  details p { margin: .5rem 0 0; }
-  footer { padding: 2.5rem 0 3rem; color: var(--muted); font-size: 15px; }
-  .muted { color: var(--muted); }
-  @font-face { font-family: 'Cormorant Garamond'; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
-  @font-face { font-family: 'Cormorant Garamond'; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
-  @font-face { font-family: 'Source Serif 4'; src: url(fonts/source-serif-4-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-  @font-face { font-family: 'Source Serif 4'; src: url(fonts/source-serif-4-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
-  @font-face { font-family: 'Source Serif 4'; src: url(fonts/source-serif-4-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url(/fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url(/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/source-serif-4-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/source-serif-4-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/source-serif-4-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+img, svg { display: block; }
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+h1, h2, h3, p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.hp { position: absolute; left: -9999px; }
+.btns { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.btn { display: inline-block; padding: .8rem 1.3rem; border: 1.5px solid var(--accent); border-radius: 0; text-decoration: none; font: 600 16px/1.2 'Source Serif 4', Georgia, serif; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.textlink { font-weight: 600; text-decoration: none; }
+.textlink::before { content: "→\00a0\00a0"; font-weight: 400; }
+.textlink:hover { text-decoration: underline; }
+.invite label { display: block; margin-bottom: .4rem; }
+.invite .row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.invite input[type=email] { flex: 1 1 13rem; min-width: 0; padding: .75rem .85rem; font: inherit; border: 1.5px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
+details summary { cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+.mark { position: relative; display: inline-block; text-decoration: none; color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1; }
+.mark span { display: block; white-space: nowrap; }
+.mark .under { position: absolute; left: .07em; top: .3em; color: var(--accent); opacity: .45; }
+.mark { padding-bottom: .3em; }
+.mark .over { position: relative; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Combined: painted first screen, then gallery rows. One spacing scale, text trimmed to letter edges so equal padding looks equal. */
+:root { --bg: #efebe4; --paper: #f7f4ee; --ink: #1f1a16; --muted: #615749; --accent: #8a3f22; --accent-ink: #fff; --line: #cfc6b8; --edge: #a99b88; --dark: #17110e;
+  --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem; --s6: 6rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1714; --paper: #24201c; --ink: #eee6db; --muted: #b3a595; --accent: #d9926a; --accent-ink: #1b1714; --line: #3b332c; --edge: #6b5d50; } }
+body { font: 18px/1.6 'Source Serif 4', Charter, Georgia, serif; }
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
+@media (min-width: 48rem) { .wrap { padding: 0 3rem; } }
+h1, h2, h3, .tagline, .price, summary, .lede, .big { font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-weight: 500; }
+/* trim the font's built-in space above capitals and below the baseline, so the space you set is the space you see */
+h2, h3, p, li, summary, label, .price { text-box: trim-both cap alphabetic; }
 
-  /* atelier type */
-  body { font-family: 'Source Serif 4', Charter, Georgia, serif; }
-  h1, h2, h3, .tagline, summary { font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-weight: 500; }
-  h1 { font-size: clamp(3rem, 10vw, 5rem); line-height: 1; letter-spacing: .01em; margin-top: 2rem; }
-  h2 { font-size: 2.2rem; line-height: 1.1; }
-  h3 { font-size: 1.45rem; line-height: 1.15; }
-  summary { font-size: 1.35rem; }
-  .tagline { font-style: italic; font-size: 1.65rem; color: var(--sanguine); }
-  .bridge { font-style: italic; border-left-color: var(--sanguine); }
-  .btn { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; }
-  .top a.login { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 18px; }
-  ul.plain li::before { content: "—"; background: none; width: auto; height: auto; top: .6rem; color: var(--sanguine); opacity: 1; border-radius: 0; }
-  .cake .lname, .cake .slice span { font: 500 1.2rem/1.25 'Cormorant Garamond', Georgia, serif; letter-spacing: 0; text-transform: none; }
-  .cake .lname { font-style: italic; color: var(--muted); }
-  .tier .price { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 2.2rem; }
-  .fromto .arrow { color: var(--sanguine); }
-  /* underdrawing vignettes */
-  .vig { display: flex; justify-content: center; margin: .5rem 0 0; }
-  .vig svg { width: 200px; height: auto; overflow: visible; }
-  .vig.last { margin: 0 0 1rem; }
-  .vig .wc { opacity: .22; filter: url(#wc); }
-  .vig .wc.um { fill: var(--umber); } .vig .wc.ve { fill: var(--verdaccio); } .vig .wc.oc { fill: var(--ochre); } .vig .wc.si { fill: var(--sienna-wash); }
-  .vig .sketch { fill: none; stroke: var(--sanguine); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .75; filter: url(#pencil); }
-  .vig .sketch .g { stroke: var(--muted); opacity: .55; }
-  .vig .sketch .faint { opacity: .5; }
-  .deco .sketch { stroke: var(--sanguine); }
+/* header sits on the dark first screen */
+header.top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: var(--s3) 0; }
+.bar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: var(--s1) var(--s3); }
+.bar .mark { display: none; }
+nav { font-size: 16px; }
+nav a { color: #f6efe4; }
+nav a.login { color: #d9c9b6; }
 
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* How it works: tinted band + plan demo */
-  section.how { position: relative; background: var(--wash); margin: 1.5rem calc(50% - 50vw); padding: 3.5rem calc(50vw - 50%); }
-  section.how > * { max-width: 44rem; }
-  .how .parts { display: grid; gap: 2rem; margin-top: 2.5rem; }
-  .how .part h3 { margin: 0 0 .35rem; }
-  .how .part p { margin: .35rem 0 0; }
-  .steps { list-style: none; counter-reset: s; padding: 0; margin: 2rem 0 1rem; display: grid; gap: 1rem; }
-  .steps li { counter-increment: s; position: relative; padding-left: 2.6rem; }
-  .steps li::before { content: counter(s); position: absolute; left: 0; top: -.35rem; font: 500 2rem/1 'Cormorant Garamond', Georgia, serif; color: var(--sanguine); }
-  .stage { margin: 2.5rem 0 0; }
-  .stage h3 { margin: 1.25rem 0 .35rem; }
-  .stage p { margin: .35rem 0 0; }
-  .cake.build { margin: 0; max-width: 32rem; }
-  .cake.build .layer.new .slice { background: color-mix(in srgb, var(--ochre) 18%, var(--paper)); }
-  .cake.build .layer:not(.new) .slice { opacity: .7; }
-  .how > h3 { margin-top: 2.75rem; }
-  .loop { margin: 1.5rem 0 0; }
-  .loop svg { display: block; width: 100%; max-width: 38rem; height: auto; }
-  .loop { --pen: #24427f; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .loop { --pen: #9db4e8; } }
-  :root[data-theme="dark"] .loop { --pen: #9db4e8; }
-  .loop .s { fill: none; stroke: var(--pen); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .loop .s.faint, .loop g.faint line { opacity: .35; stroke-width: 1; }
-  .loop .w { filter: url(#wc); opacity: .22; }
-  .loop .w.si { fill: var(--sienna-wash); }
-  .loop text { font-family: 'Cormorant Garamond', Georgia, serif; }
-  .loop .n { font-size: 30px; fill: var(--pen); }
-  .loop .l { font-size: 21px; fill: var(--ink); }
-  .loop .c { font-size: 24px; font-style: italic; fill: var(--ink); text-anchor: middle; }
+/* first screen: one picture, the page scrolls up over it */
+.hero { position: sticky; top: 0; z-index: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--dark); color: #f6efe4; }
+.ground { position: absolute; inset: 0; }
+/* why: the picture is cut to the leaf's oval so it reads as one shape on the dark ground, not a photo of a page */
+.ground img { position: absolute; width: min(78vw, 70rem); height: auto; right: -14vw; top: 50%; transform: translateY(-50%) rotate(171deg);
+  -webkit-mask-image: radial-gradient(ellipse 40.5% 39.5% at 50.5% 49.5%, #000 86%, transparent 99%); mask-image: radial-gradient(ellipse 40.5% 39.5% at 50.5% 49.5%, #000 86%, transparent 99%);
+  filter: brightness(.6) saturate(.95) contrast(1.05); }
+/* why: a soft dark wash on the left keeps the white text readable where it crosses the picture */
+.ground::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(23,17,14,.92) 0%, rgba(23,17,14,.55) 45%, rgba(23,17,14,0) 75%); }
+.ground::after { content: ""; position: absolute; inset: 0; z-index: 2; opacity: .3; mix-blend-mode: overlay; background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (max-width: 48rem) { .ground img { width: 165vw; right: -80vw; top: 30%; filter: brightness(.5) saturate(.95); } .ground::before { background: linear-gradient(180deg, rgba(23,17,14,.2) 0%, rgba(23,17,14,.75) 45%, rgba(23,17,14,.92) 100%); } }
+.hero-in { position: relative; z-index: 3; width: 100%; padding-top: 9rem; padding-bottom: var(--s5); }
+.hero h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); line-height: .92; letter-spacing: -.01em; }
+.tagline { font-style: italic; font-size: clamp(1.5rem, 3vw, 2.2rem); color: #f0c39d; margin: var(--s1) 0 var(--s4); }
+.lede { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; max-width: 30ch; }
+.hero-more { max-width: 34rem; display: grid; gap: var(--s2); margin-top: var(--s3); color: #e9ddcf; }
+.hero-more p { text-box: none; }
+.hero .btns { margin-top: var(--s1); }
+.hero .btn.primary { background: #f6efe4; color: #1a1411; border-color: #f6efe4; }
+.hero .textlink { color: #f6efe4; }
+.hero a:focus-visible { outline-color: #f6efe4; }
+
+/* the rest of the page is the painting on top */
+main > section:not(.hero), footer { position: relative; z-index: 1; background: var(--bg); }
+section:not(.hero) { padding: var(--s6) 0; }
+section.get { padding-top: var(--s5); }
+h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.05; margin-bottom: var(--s4); }
+.kit .item { display: grid; gap: var(--s3); padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.item h3 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.1; }
+.item h3 .for { display: block; margin-top: var(--s2); font: italic 400 16px/1.3 'Source Serif 4', Georgia, serif; color: var(--muted); }
+.item .body { display: grid; gap: var(--s3); max-width: 36rem; }
+@media (min-width: 52rem) { .kit .item { grid-template-columns: 5fr 6fr; gap: var(--s4); } }
+.invite label { margin-bottom: var(--s2); }
+.invite .small { margin-top: var(--s3); }
+.coming { margin-top: var(--s1); }
+#coming-text { margin-bottom: var(--s2); }
+
+.who .prose { display: grid; gap: var(--s3); max-width: 38rem; }
+.who .big { font-size: clamp(1.7rem, 2.8vw, 2.3rem); line-height: 1.2; margin-bottom: var(--s1); }
+@media (min-width: 60rem) { .who .wrap, .faq .wrap, .privacy .wrap { display: grid; grid-template-columns: 5fr 6fr; gap: var(--s4); } .who h2, .faq h2, .privacy h2 { margin: 0; } }
+
+.tiers { display: grid; gap: var(--s4); }
+.tier { display: flex; flex-direction: column; gap: var(--s3); border-top: 1px solid var(--line); padding-top: var(--s4); }
+.tier h3 { font-size: 1.6rem; }
+.price { font-size: 2.6rem; line-height: 1; }
+.price small { font: 400 16px 'Source Serif 4', Georgia, serif; color: var(--muted); }
+.tier .muted { flex: 1; font-size: 16px; }
+.tier .textlink { margin-top: var(--s1); text-box: trim-both cap alphabetic; }
+.more { display: grid; gap: var(--s4); margin-top: var(--s5); }
+.after h3 { font-size: 1.6rem; margin-bottom: var(--s3); }
+.after ol { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--s2); }
+.note { display: grid; gap: var(--s3); font-size: 16px; color: var(--muted); align-content: start; }
+.note strong { color: var(--ink); }
+@media (min-width: 52rem) { .tiers { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } .more { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } .after { grid-column: span 2; max-width: 36rem; } }
+
+.qs details { border-top: 1px solid var(--line); padding: var(--s3) 0; }
+summary { font-size: 1.55rem; line-height: 1.2; display: block; padding-right: var(--s4); position: relative; }
+summary::after { content: "+"; position: absolute; right: 0; bottom: 0; line-height: 1; color: var(--muted); font-family: 'Source Serif 4', serif; font-size: 1.1rem; }
+details[open] summary::after { content: "–"; }
+details p { margin-top: var(--s2); max-width: 38rem; }
+.privacy p { max-width: 38rem; }
+footer { padding: var(--s4) 0 var(--s5); color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); }
+footer .wrap { display: grid; gap: var(--s2); }
+footer a { color: var(--muted); }
+.credit { font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .hero { position: relative; } }
+@media (max-height: 34rem) { .hero { position: relative; } }
+/* inside a block of text, keep normal leading so paragraphs stay distinct; trim only the outer edges */
+.item .body > p, .who .prose > p, .after li { text-box: none; }
+.item .body > :first-child, .who .prose > :first-child { text-box: trim-start cap alphabetic; }
+.item .body > p:last-child, .who .prose > p:last-child { text-box: trim-end cap alphabetic; }
+.item .body, .who .prose { gap: var(--s2); }
+.invite.mini { display: grid; gap: var(--s3); }
+.invite.mini input[type=email] { width: 100%; padding: .75rem .85rem; font: inherit; font-size: 16px; border: 1.5px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
+.linkbtn { justify-self: start; background: none; border: 0; padding: 0; margin-top: var(--s1); font: 600 18px/1.6 'Source Serif 4', Georgia, serif; color: var(--accent); cursor: pointer; text-box: trim-both cap alphabetic; }
+.linkbtn:hover { text-decoration: underline; }
+.tier .muted { text-box: none; margin-top: -.3rem; }
+/* why: the dot shows one live state (the work session is on now); it is hidden at all other times */
+.live-dot { display: inline-block; width: .5rem; height: .5rem; margin-left: .45rem; vertical-align: .12em; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); animation: livepulse 2.4s ease-in-out infinite; }
+.live-dot[hidden] { display: none; }
+@keyframes livepulse { 50% { box-shadow: 0 0 0 5px rgba(127,209,139,.12), 0 0 14px 4px rgba(127,209,139,.35); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+/* why: the X-ray fills the first screen; the wash keeps the left side dark for the text */
+.ground img { inset: 0; width: 100%; height: 100%; right: auto; top: 0; object-fit: cover; object-position: 50% 72%; transform: none; -webkit-mask: none; mask: none; filter: brightness(.85) saturate(1); }
+.ground::before { background: linear-gradient(90deg, rgba(23,17,14,.94) 0%, rgba(23,17,14,.78) 35%, rgba(23,17,14,.25) 70%, rgba(23,17,14,.1) 100%); }
+@media (max-width: 48rem) { .ground img { width: 100%; right: auto; top: 0; object-position: 80% 40%; filter: brightness(.7); } .ground::before { background: linear-gradient(180deg, rgba(23,17,14,.35) 0%, rgba(23,17,14,.8) 45%, rgba(23,17,14,.94) 100%); } }
+
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="wc" x="-30%" y="-30%" width="160%" height="160%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="3" seed="11" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="38" result="d"/>
-      <feGaussianBlur in="d" stdDeviation="4" result="b"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="4" result="grain"/>
-      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.35" result="g"/>
-      <feComposite in="b" in2="g" operator="in"/>
-    </filter>
-    <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="2" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/>
-    </filter>
-  </defs>
-</svg>
-
-<header class="top">
-  <div class="wrap">
-    <a class="login" href="https://members.underpainting.club">Member login</a>
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="mark" href="#top" aria-label="Underpainting, back to top"><span class="under" aria-hidden="true">Underpainting</span><span class="over">Underpainting</span></a>
+    <nav aria-label="Page">
+      <a href="#work-session" data-member-href="https://members.underpainting.club/join">Work session<span class="live-dot" role="img" aria-label="live now" hidden></span></a>
+      <a href="#membership">Prices</a>
+      <a href="#questions">Questions</a>
+      <a class="login" href="https://members.underpainting.club">Member login</a>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-
-<main class="wrap">
-
+<main>
   <section class="hero">
-    <h1>Underpainting</h1>
-    <p class="tagline">the plan underneath your plan</p>
-    <p class="lede"><strong>Know why you’re doing it and how. Get more done, with more confidence.</strong></p>
-    <p class="bridge">Underpainting helps you set up and improve the way you get things done, for work or for fun: a solo practice, a side project, a website you have to keep up.</p>
-    <p>Start with a free weekly work session. Add a plan and 1:1 help when you want more.</p>
-    <div class="btns">
-      <a class="btn primary" href="#work-session">Try a free work session</a>
-      <a class="btn ghost" href="#membership">See prices</a>
+    <div class="ground" aria-hidden="true"><img src="/images/hero.jpg" alt="" decoding="async" fetchpriority="high"></div>
+    <div class="wrap hero-in">
+      <h1>Underpainting</h1>
+      <p class="tagline">the plan underneath your plan</p>
+      <p class="lede">Know why you’re doing it and how. Get more done, with more confidence.</p>
+      <div class="hero-more">
+        <p class="bridge">Underpainting helps you set up and improve the way you get things done, for work or for fun: a solo practice, a side project, a website you have to keep up.</p>
+        <p>Start with a free weekly work session. Add a plan and 1:1 help when you want more.</p>
+        <div class="btns">
+          <a class="btn primary" href="#work-session">Try a free work session</a>
+          <a class="textlink" href="#membership">See prices</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap">
+      <h2>What you get</h2>
+      <div class="kit">
+        <div class="item">
+          <h3>One calm place for all of it <span class="for">any membership</span></h3>
+          <div class="body">
+            <p>The half-finished ideas, the bill you keep forgetting, the page you meant to fix: put them all in, and stop carrying them in your head. Open it and you see the few things that matter now. The rest stays out of the way until you need it. Each week you pick one thing to work on next. It’s yours, and you can take everything with you. If your membership includes 1:1 calls, you work on it together.</p>
+          </div>
+        </div>
+        <div class="item" id="work-session">
+          <h3>An hour of company every week <span class="for">free for everyone</span></h3>
+          <div class="body">
+            <p>Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern), on video. It opens with how last week’s plans went and what everyone is working on today. Then an hour of work side by side. To close, everyone names one thing they’ll do by next Wednesday. If you want to talk something through, stay for the last 10 minutes. It’s free.</p>
+            <p>No sign-up. Get the calendar invite by email. It has the link to join, and it works with any calendar app.</p>
+            <form class="invite" id="invite" method="post" action="https://members.underpainting.club/work-session/invite">
+              <label for="invite-email">Your email</label>
+              <div class="row">
+                <input id="invite-email" name="email" type="email" autocomplete="email" required>
+                <button class="btn primary" type="submit">Email me the invite</button>
+              </div>
+              <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <p id="invite-status" role="status" hidden></p>
+              <p class="small muted">Your email is used once to send the invite, then not kept. Or <a href="/members/work-session.ics" download>download the calendar file</a>.</p>
+            </form>
+            <form class="coming" id="coming" method="post" action="https://members.underpainting.club/work-session/coming">
+              <p id="coming-text" hidden></p>
+              <button class="btn ghost" id="coming-btn" type="submit">I’ll come this week</button>
+            </form>
+          </div>
+        </div>
+        <div class="item">
+          <h3>Someone to call over when you’re stuck <span class="for">$150 membership</span></h3>
+          <div class="body">
+            <p>Focused attention: two 45-minute 1:1 calls a month. You talk it out, find the real problem, and work out how to fix it yourself. You also look at your whole setup together: how you plan, the tools you use, what you’re trying to build or fix. You work out the smallest next step, what you didn’t know you needed, and when it’s worth asking a specialist. If you’re building your own tool with AI, you get help to make it work. Messages between calls get an answer within two working days.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>What you get</h2>
-    <h3>One calm place for all of it <span class="muted">(any membership)</span></h3>
-    <p>The half-finished ideas, the bill you keep forgetting, the page you meant to fix: put them all in, and stop carrying them in your head. Open it and you see the few things that matter now. The rest stays out of the way until you need it. Each week you pick one thing to work on next. It’s yours, and you can take everything with you. If your membership includes 1:1 calls, you work on it together.</p>
-    <h3 id="work-session">An hour of company every week <span class="muted">(free for everyone)</span></h3>
-    <p>Wednesdays, 10–11:30am Pacific (1–2:30pm Eastern), on video. It opens with how last week’s plans went and what everyone is working on today. Then an hour of work side by side. To close, everyone names one thing they’ll do by next Wednesday. If you want to talk something through, stay for the last 10 minutes. It’s free.</p>
-    <p>No sign-up. Get the calendar invite by email. It has the link to join, and it works with any calendar app.</p>
-    <form class="invite" id="invite" method="post" action="https://members.underpainting.club/work-session/invite">
-      <label for="invite-email">Your email</label>
-      <div class="row">
-        <input id="invite-email" name="email" type="email" autocomplete="email" required>
-        <button class="btn primary" type="submit">Email me the invite</button>
-      </div>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p id="invite-status" role="status" hidden></p>
-      <p class="muted small">Your email is used once to send the invite, then not kept. Or <a href="/members/work-session.ics" download>download the calendar file</a>.</p>
-    </form>
-    <form class="coming" id="coming" method="post" action="https://members.underpainting.club/work-session/coming">
-      <p id="coming-text" hidden></p>
-      <button class="btn ghost" id="coming-btn" type="submit">I’ll come this week</button>
-    </form>
-    <h3>Someone to call over when you’re stuck <span class="muted">($150 membership)</span></h3>
-    <p>Focused attention: two 45-minute 1:1 calls a month. You talk it out, find the real problem, and work out how to fix it yourself. You also look at your whole setup together: how you plan, the tools you use, what you’re trying to build or fix. You work out the smallest next step, what you didn’t know you needed, and when it’s worth asking a specialist. If you’re building your own tool with AI, you get help to make it work. Messages between calls get an answer within two working days.</p>
-  </section>
-
-  <div class="vig" aria-hidden="true"><svg viewBox="0 0 200 90" focusable="false"><path class="wc um" d="M44 78 L54 58 L70 52 L86 60 L92 78Z M90 78 L102 50 L124 42 L146 55 L156 78Z"/><g class="sketch"><path d="M40 78 L52 57 L70 51 L84 58 L93 78"/><path d="M86 78 L101 49 L124 41 L146 54 L158 78"/><path d="M101 49 L112 62 L124 41"/><line x1="127.6" y1="50.4" x2="133.8" y2="73.3"/><line x1="132.9" y1="53.6" x2="137.9" y2="71.9"/><line x1="136.7" y1="50.8" x2="143.0" y2="74.0"/><line x1="142.2" y1="54.7" x2="147.0" y2="72.1"/><line x1="146.2" y1="52.7" x2="151.0" y2="70.3"/><line x1="149.8" y1="49.4" x2="155.7" y2="71.2"/><line x1="74.3" y1="58.9" x2="77.9" y2="70.5"/><line x1="78.6" y1="59.9" x2="82.1" y2="71.3"/><line x1="81.7" y1="57.2" x2="85.9" y2="70.4"/><path d="M18 79 C60 78 140 80 182 78.5" class="g"/></g></svg></div>
-
-  <section>
-    <h2>Who it’s for</h2>
-    <p>If you’re doing something mostly on your own and technology is part of it, this is for you. Usually that means people who are good at their own work and now have to handle a lot of other things alone. Maybe you run a solo practice and also do your own content, billing, IT and marketing, or you’re trying something new for the first time. Maybe you’re making a website, app or shop on the side, for money or for fun. No technical background needed.</p>
-    <p>It fits if you know what you want to make but not what goes into it, or if something you mean to do keeps sliding to next week. It also fits if your focus doesn’t always cooperate. So the steps are small, the plan is one page, and you don’t work alone.</p>
-    <p>You make the calls.</p>
-  </section>
-
-  <div class="vig" aria-hidden="true"><svg viewBox="0 0 200 90" focusable="false"><path class="wc ve" d="M68 40 C64 22 84 10 100 13 C120 9 136 24 132 39 C136 52 118 60 101 55 C86 61 66 54 68 40Z"/><path class="wc um" d="M96 74 L134 74 L130 80 L94 80Z"/><g class="sketch"><path d="M70 40 C66 24 84 12 100 14 C118 10 134 24 130 38 C134 50 118 58 102 54 C88 60 70 54 70 40" class="faint"/><path d="M100 78 C99 66 101 55 99 44"/><path d="M99 56 C92 51 86 48 80 44"/><path d="M100 50 C108 45 113 42 119 37"/><line x1="104.9" y1="72.7" x2="110.6" y2="76.9"/><line x1="110.4" y1="73.0" x2="117.2" y2="78.2"/><line x1="114.9" y1="72.6" x2="121.9" y2="77.9"/><line x1="119.4" y1="72.3" x2="126.8" y2="77.9"/><line x1="123.3" y1="71.5" x2="131.2" y2="77.4"/><path d="M24 78.5 C70 77.8 130 79.4 176 78.2" class="g"/></g></svg></div>
-
-  <section id="membership">
-    <h2>Prices</h2>
-    <div class="tiers">
-      <div class="card tier">
-        <h3>Work session</h3>
-        <div class="price">Free</div>
-        <p class="muted">Add it to your calendar, come when you can.</p>
-        <a class="btn ghost" href="#work-session">Add it</a>
-      </div>
-      <div class="card tier">
-        <h3>Community</h3>
-        <div class="price">$15 <small>/ month</small></div>
-        <p class="muted">One calm place for everything you’re working on, laid out and ready to use. Plus the members’ chat, where you can ask anything. Cancel any time.</p>
-        <a class="btn primary" href="https://buy.stripe.com/3cIfZga4H9mp8Fwaj28Ra00">Start Community</a>
-      </div>
-      <div class="card tier featured">
-        <h3>Community + 1:1</h3>
-        <div class="price">$150 <small>/ month</small></div>
-        <p class="muted">Everything in Community, plus focused attention: two 45-minute calls a month to work on your plan and setup together. Your messages get an answer within two working days.</p>
-        <a class="btn primary" href="https://buy.stripe.com/3cI8wO2Cf425cVMaj28Ra01">Start with 1:1</a>
+  <section class="who">
+    <div class="wrap">
+      <h2>Who it’s for</h2>
+      <div class="prose">
+        <p class="big">If your technical and organizational systems always lag behind your ideas and ideals, this is for you.</p>
+        <p>You know your own area well. But most work now comes with a second job attached: the tools, the systems, and the upkeep that nobody trained you for. You can work them out, but they pile up, so they’re easy to put off, or to pay too much for.</p>
+        <p>It can be paid work or something you do for fun. No technical background needed.</p>
+        <p>You put up the scaffolding for your idea, so you can refine it, make it real, and keep it going. The methods come from how software gets made, so you don’t have to invent your own system or stretch a grocery list to hold a whole business. The steps are small, the plan is one page, and you have company while you work.</p>
       </div>
     </div>
-    <h3 style="margin-top:2rem">After you sign up</h3>
-    <ol>
-      <li>Within two days, you get a welcome email with your login, the chat and the work-session link.</li>
-      <li>Log in once, and your plan is there, laid out and ready to use.</li>
-      <li>If your membership includes 1:1 calls, book your first one. Bring your notes and half-finished pieces, and you’ll turn them into a plan together.</li>
-    </ol>
-    <div class="note">
-      <strong>Not sure yet?</strong> <a href="https://book.underpainting.club/paint/intro">Book a free 20-minute intro call</a> and leave with a clearer next step.
-      <br><br>
-      <strong>Money tight right now?</strong> Ask for free or reduced access. Say what you can pay ($0 is fine). No proof needed. <span data-places>5 of 5 places are open right now.</span>
-      <a href="/free-access/">Request access</a>
+  </section>
+
+  <section class="prices" id="membership">
+    <div class="wrap">
+      <h2>Prices</h2>
+      <div class="tiers">
+        <div class="tier">
+          <h3>Work session</h3>
+          <p class="price">Free</p>
+          <p class="muted">Supportive co-working group call, come when you can.</p>
+          <form class="invite mini" method="post" action="https://members.underpainting.club/work-session/invite">
+            <input id="invite-email-2" name="email" type="email" autocomplete="email" required aria-label="Your email" placeholder="Your email">
+            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="textlink linkbtn" type="submit">Email me the invite</button>
+            <p role="status" hidden></p>
+          </form>
+        </div>
+        <div class="tier">
+          <h3>Community</h3>
+          <p class="price">$15 <small>/ month</small></p>
+          <p class="muted">One calm place for everything you’re working on, laid out and ready to use. Plus the members’ chat, where you can ask anything. Cancel any time.</p>
+          <a class="textlink" href="https://buy.stripe.com/3cIfZga4H9mp8Fwaj28Ra00">Start Community</a>
+        </div>
+        <div class="tier">
+          <h3>Community + 1:1</h3>
+          <p class="price">$150 <small>/ month</small></p>
+          <p class="muted">Everything in Community, plus focused attention: two 45-minute calls a month to work on your plan and setup together. Your messages get an answer within two working days.</p>
+          <a class="textlink" href="https://buy.stripe.com/3cI8wO2Cf425cVMaj28Ra01">Start with 1:1</a>
+        </div>
+      </div>
+      <div class="more">
+      <div class="after">
+        <h3>After you sign up</h3>
+        <ol>
+          <li>Within two days, you get a welcome email with your login, the chat, and the work-session link.</li>
+          <li>Log in once, and your plan is there, laid out and ready to use.</li>
+          <li>If your membership includes 1:1 calls, book your first one. Bring your notes and half-finished pieces, and you’ll turn them into a plan together.</li>
+        </ol>
+      </div>
+      <div class="note">
+        <p><strong>Not sure yet?</strong> <a href="https://book.underpainting.club/paint/intro">Book a free 20-minute intro call</a> and leave with a clearer next step.</p>
+        <p><strong>Money tight right now?</strong> Ask for free or reduced access. Say what you can pay ($0 is fine). No proof needed. <span data-places>5 of 5 places are open right now.</span> <a href="/free-access/">Request access</a></p>
+      </div>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>Questions</h2>
-    <details><summary>What if I miss a week?</summary><p>That’s fine, everyone does. Come back when you can and pick up where you left off.</p></details>
-    <details><summary>Will you do it for me?</summary><p>The 1:1 calls are for working things out together: what to do, in what order, and how. You do the work, with help when something gets in the way. If there’s something you’d rather hand off, you can ask. Sometimes that’s possible.</p></details>
-    <details><summary>Why not just ask an AI?</summary><p>The right tool is usually the one that works for you. If that’s an AI, bring it along. You can get help with it here too, even if all you have is an idea or a rough first try.</p></details>
-    <details><summary>Is this coaching?</summary><p>Partly. The 1:1s use light practices from art, product design and project management to help you steer your own work. You learn by trying things, undoing them and trying again, so what was hard gets easier. Then there’s a next thing, and you can bring that too.</p></details>
-    <details><summary>Why the name?</summary><p>Painters start with a rough first layer that nobody sees in the finished picture. It sets where everything goes. This is that rough first layer, for your project.</p></details>
-    <details><summary>Who runs it?</summary><p>One person, for now. They went to art school, started in tech support, and spent years as a project and product manager at web agencies, in security and energy, and at a large consumer app. They’re good at spotting big problems early and keeping things the right size. They have ADHD too, so they know what it’s like to have good ideas and a hard time keeping the work moving.</p></details>
-    <details><summary>How do I sign in?</summary><p>One account for everything. The same sign-in opens your plan, the chat and the calls, so there’s no pile of passwords to keep track of. Your card details go straight to Stripe. Your plan and messages are backed up every night, and the backups are encrypted.</p></details>
-    <details><summary>Can I cancel?</summary><p>Yes, any time, from <a href="https://billing.stripe.com/p/login/3cIfZga4H9mp8Fwaj28Ra00">your membership page</a>. Beta members keep the price they start at for as long as they stay.</p></details>
+  <section class="faq" id="questions">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="qs">
+        <details><summary>What if I miss a week?</summary><p>That’s fine, everyone does. Come back when you can and pick up where you left off.</p></details>
+        <details><summary>Will you do it for me?</summary><p>The 1:1 calls are for working things out together: what to do, in what order, and how. You do the work, with help when something gets in the way. If there’s something you’d rather hand off, you can ask. Sometimes that’s possible.</p></details>
+        <details><summary>Why not just ask an AI?</summary><p>The right tool is usually the one that works for you. If that’s an AI, bring it along. You can get help with it here too, even if all you have is an idea or a rough first try.</p></details>
+        <details><summary>Is this coaching?</summary><p>Partly. The 1:1s use light practices from art, product design, and project management to help you steer your own work. You learn by trying things, undoing them and trying again, so what was hard gets easier. Then there’s a next thing, and you can bring that too.</p></details>
+        <details><summary>Why the name?</summary><p>Painters start with a rough first layer that nobody sees in the finished picture. It sets where everything goes. This is that rough first layer, for your project.</p></details>
+        <details><summary>Who runs it?</summary><p>One person, for now. They went to art school, started in tech support, and spent years as a project and product manager at web agencies, in security and energy, and at a large consumer app. They’re good at spotting big problems early and keeping things the right size. They have ADHD too, so they know what it’s like to have good ideas and a hard time keeping the work moving.</p></details>
+        <details><summary>How do I sign in?</summary><p>One account for everything. The same sign-in opens your plan, the chat, and the calls, so there’s no pile of passwords to keep track of. Your card details go straight to Stripe. Your plan and messages are backed up every night, and the backups are encrypted.</p></details>
+        <details><summary>Can I cancel?</summary><p>Yes, any time, from <a href="https://billing.stripe.com/p/login/3cIfZga4H9mp8Fwaj28Ra00">your membership page</a>. Beta members keep the price they start at for as long as they stay.</p></details>
+      </div>
+    </div>
   </section>
 
-  <section id="privacy">
-    <h2>Privacy</h2>
-    <p>No trackers, no analytics, no ads. The only cookie is set if you say you’re coming to a work session, so you can take it back. Payments go through Stripe. Your information is never sold or shared.</p>
+  <section class="privacy" id="privacy">
+    <div class="wrap">
+      <h2>Privacy</h2>
+      <p>No trackers, no analytics, no ads. The only cookie is set if you say you’re coming to a work session, so you can take it back. Payments go through Stripe. Your information is never sold or shared.</p>
+    </div>
   </section>
-
 </main>
 
-  <div class="vig last" aria-hidden="true"><svg viewBox="0 0 200 90" focusable="false"><path class="wc ve" d="M16 41 L184 41 L184 58 C120 60 60 62 16 70Z"/><path class="wc oc" d="M16 72 C60 62 120 62 184 56 L184 82 L16 82Z"/><g class="sketch"><path d="M14 40 C70 39.4 130 40.6 186 39.8" class="g"/><path d="M16 70 C60 59 112 63 184 53"/><path d="M111 22.45 Q114.5 16.85 118 21.4 Q121.5 16.5 125 22.1"/><path d="M133 13.75 Q135.5 9.75 138 13.0 Q140.5 9.5 143 13.5"/><path d="M146 26.1 Q149.0 21.3 152 25.2 Q155.0 21.0 158 25.8"/><path d="M92 29.4 Q94.0 26.2 96 28.8 Q98.0 26.0 100 29.2"/><path d="M40 50 q8 -4 16 0 M80 47 q8 -4 16 0 M120 50 q7 -3 14 0"/><line x1="31.3" y1="75.6" x2="38.2" y2="73.5"/><line x1="45.6" y1="75.5" x2="54.3" y2="72.9"/><line x1="58.0" y1="76.0" x2="66.7" y2="73.4"/><line x1="72.2" y1="76.0" x2="80.8" y2="73.4"/><line x1="87.8" y1="75.5" x2="94.8" y2="73.4"/><line x1="98.9" y1="76.3" x2="107.9" y2="73.6"/></g></svg></div>
 <footer>
   <div class="wrap">
     <p>Underpainting · <a href="mailto:hello@underpainting.club">hello@underpainting.club</a> · <a href="https://billing.stripe.com/p/login/3cIfZga4H9mp8Fwaj28Ra00">Manage or cancel membership</a> · <a href="https://stats.uptimerobot.com/nZorrqIHFV">Status</a></p>
+    <p class="credit">Picture: X-ray of Gustav Klimt, <a href="https://sammlung.belvedere.at/objects/2483/bauerngarten-mit-sonnenblumen">Bauerngarten mit Sonnenblumen</a>, 1906, Belvedere, Wien, Inv.-Nr. 3685. Foto: Restaurierung / Belvedere, Wien. Tinted.</p>
   </div>
 </footer>
 
@@ -343,4 +321,3 @@
 <script src="/work-session.js" defer></script>
 </body>
 </html>
-

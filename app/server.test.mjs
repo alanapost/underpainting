@@ -251,3 +251,19 @@ test("calendar invite by email: real invitation, not stored, limits", async () =
   assert((await post("p9@q.test", "7.7.7.5")).status === 429, "4th from one IP in an hour is limited");
   delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
 });
+
+test("work-session status says only yes/no for signed-in members", async () => {
+  const out = await (await handler(new Request("https://members.test/work-session/status"))).json();
+  assert(out.member === false, "signed out: no");
+  groups = ["community"];
+  const c = await signIn();
+  const r = await handler(new Request("https://members.test/work-session/status", { headers: { cookie: c } }));
+  const j = await r.json();
+  assert(j.member === true, "member: yes " + JSON.stringify(j));
+  assert(!JSON.stringify(j).includes("ws-test") && !JSON.stringify(j).includes("Sam"), "no room link or name");
+  assert(r.headers.get("access-control-allow-origin") === "https://underpainting.club", "only the site may read it");
+  groups = [];
+  const c2 = await signIn();
+  const j2 = await (await handler(new Request("https://members.test/work-session/status", { headers: { cookie: c2 } }))).json();
+  assert(j2.member === false, "signed in but not a member: no");
+});

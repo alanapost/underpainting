@@ -576,6 +576,11 @@ const cors = () => ({ "access-control-allow-origin": SITE, "access-control-allow
 const wsHits = new Map();
 const COMING_COOKIE = "up_coming";
 
+async function isSignedInMember(req) {
+  const s = await unseal(getCookie(req, COOKIE));
+  return !!(s && s.exp >= Date.now() && isMember(s));
+}
+
 async function wsStatus(req) {
   const ns = nextSession(), c = await loadComing(ns.key);
   const online = ns.live ? await inRoom() : null;
@@ -583,6 +588,7 @@ async function wsStatus(req) {
     start: new Date(ns.start).toISOString(), end: new Date(ns.end).toISOString(), live: ns.live,
     coming: c.count >= SHOW_FROM ? c.count : null, you: getCookie(req, COMING_COOKIE) === ns.key,
     online: online !== null && online >= 2 ? online : null, // 1 is just the host
+    member: await isSignedInMember(req), // yes/no only: the home page sends members straight to /join
   };
   return new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors() } });
 }

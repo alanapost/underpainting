@@ -1,0 +1,12 @@
+# Images on the site
+
+One picture is used on the home page: `images/hero.jpg`. To change it, see OPS-RUNBOOK "Change the home page picture".
+
+| File | Work | Source | Rights |
+|------|------|--------|--------|
+| hero.jpg | X-ray of Gustav Klimt, *Bauerngarten mit Sonnenblumen*, 1906, oil on canvas, Belvedere, Wien, Inv.-Nr. 3685. Cropped and tinted warm sienna. | Belvedere online collection: https://sammlung.belvedere.at/objects/2483/bauerngarten-mit-sonnenblumen. Foto: Restaurierung / Belvedere, Wien | Museum says the X-ray files are for private use; publication needs their reproduction department. Used while the owner's request is pending (DECISIONS.md, 2026-12-24). Swap to hero-spare.jpg at once if the answer is no. |
+| hero-spare.jpg (ready, not shown) | Piet Mondrian, *Underpainting for land and sky*, 1906–07, Kunstmuseum Den Haag. Tinted warm sienna. | https://commons.wikimedia.org/wiki/File:Piet_Mondriaan_-_Underpainting_for_land_and_sky_-_0334257_-_Kunstmuseum_Den_Haag.jpg | Public domain (artist died 1944) |
+
+Rule: the picture must show a real under-layer (underpainting, X-ray, underdrawing), not a finished painting. Later: the owner's own photos and drawings, or work by artists they know, with written permission and a credit.
+
+Old files stay in the public git history after a swap.

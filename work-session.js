@@ -9,8 +9,21 @@
   var day = function (iso) { return new Date(iso).toLocaleDateString([], { weekday: 'long' }); };
   var state = null;
 
+  // Live dot next to "Work session" in the menu: on while the session runs.
+  var liveDot = function (on) { document.querySelectorAll('.live-dot').forEach(function (d) { d.hidden = !on; }); };
+  // Fallback when the members app can't be reached: Wednesdays 10:00-11:30 Pacific.
+  var liveBySchedule = function () {
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var m = +p.hour * 60 + +p.minute; return p.weekday === 'Wed' && m >= 600 && m < 690;
+  };
+  liveDot(liveBySchedule());
+
   function show(s) {
     state = s;
+    liveDot(!!s.live);
+    // Signed-in members: the menu's "Work session" goes straight to the session (or its next time, outside hours).
+    if (s.member) document.querySelectorAll('[data-member-href]').forEach(function (a) { a.href = a.getAttribute('data-member-href'); });
     var msg = '';
     if (s.live) {
       msg = 'Happening now.' + (s.online ? ' ' + people(s.online) + ' in the room.' : '');
@@ -40,23 +53,25 @@
       .then(function () { btn.disabled = false; });
   });
 
-  // Calendar invite by email
-  var inv = document.getElementById('invite'), note = document.getElementById('invite-status');
-  if (inv) inv.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var b = inv.querySelector('button'); b.disabled = true;
-    fetch(API + 'invite', { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(inv)) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        note.textContent = j.result === 'sent' ? 'Sent. Check your inbox, and your spam folder if it isn’t there in a few minutes.'
-          : j.result === 'bad-email' ? 'That email address doesn’t look right. Check it and try again.'
-          : j.result === 'busy' ? 'Too many invites just now. Try again in an hour, or download the calendar file.'
-          : 'The invite didn’t send. Try again later, or download the calendar file.';
-        note.hidden = false;
-        if (j.result === 'sent') inv.reset();
-      })
-      .catch(function () { note.textContent = 'The invite didn’t send. Try again later.'; note.hidden = false; })
-      .then(function () { b.disabled = false; });
+  // Calendar invite by email (any form with class "invite"; each has its own role=status line)
+  document.querySelectorAll('form.invite').forEach(function (inv) {
+    var note = inv.querySelector('[role=status]');
+    inv.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = inv.querySelector('button'); b.disabled = true;
+      fetch(API + 'invite', { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(inv)) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          note.textContent = j.result === 'sent' ? 'Sent. Check your inbox, and your spam folder if it isn’t there in a few minutes.'
+            : j.result === 'bad-email' ? 'That email address doesn’t look right. Check it and try again.'
+            : j.result === 'busy' ? 'Too many invites just now. Try again in an hour, or download the calendar file.'
+            : 'The invite didn’t send. Try again later, or download the calendar file.';
+          note.hidden = false;
+          if (j.result === 'sent') inv.reset();
+        })
+        .catch(function () { note.textContent = 'The invite didn’t send. Try again later.'; note.hidden = false; })
+        .then(function () { b.disabled = false; });
+    });
   });
 
   fetch(API + 'status', { credentials: 'include' })
