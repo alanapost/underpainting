@@ -4,6 +4,7 @@ How Underpainting's words are written: the site, the members pages, emails, and 
 
 ## Rules
 
+- **Reply rules never apply to copy.** Rules for how Claude answers in chat (Simplified Technical English, short status lines, hats) are for chat replies only. Anything other people will read (pages, emails, plan cards, interface text) is written in a natural human voice and judged against the approved lines. If a rule's scope is unclear, ask before applying it to copy.
 - **Oxford commas, always.** "Your plan, the chat, and the calls."
 - **"I" and "you".** One person runs Underpainting, so never "we", "us", or "our". The person who runs it stays unnamed on public pages.
 - **Talk about the reader's work, not the tools.** Say "your plan". Don't say "board" or "shared plan", and don't name hosting, sign-in, or AI tools.
