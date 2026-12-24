@@ -392,25 +392,51 @@ function oneStatus(o) {
 }
 
 function oneOnOne(s, o) {
-  const room = env("ROOM_ONE_TO_ONE");
-  const body = `  <div class="intro">
-    <h1>Your 1:1</h1>
-    <p>Two 45-minute sessions a month, on your plan and what comes next.</p>
-  </div>
-  <section>
-${o ? oneStatus(o) + "\n" : ""}${o?.live ? "" : `    <div class="actions">
-      <a class="btn" href="${esc(room)}" onclick="return joinRoom(this.href, 'oo-stage')">Join your 1:1</a>
-      <a href="${LINKS.plan}">Open your plan</a>
+  const room = esc(env("ROOM_ONE_TO_ONE"));
+  const dot = `<span class="dot" aria-hidden="true"></span>`;
+  const line = (text, link) => `<p class="status">${text}</p>\n      <p class="calline">${link}</p>`;
+  const btn = (href, text) => `<div class="btns wide"><a class="btn" href="${href}">${text}</a></div>`;
+  const plan = `<a class="textlink" href="${LINKS.plan}">Open your plan</a>`;
+  let top;
+  if (o?.live) top = `${line(`${dot}Your 1:1 is starting.`, plan)}\n      ${btn(room, "Join your 1:1")}`;
+  else if (o?.next) top = `${line(`Your next 1:1: <strong>${whenText(o.next.start)}</strong>`, `<a class="textlink" href="${esc(o.next.reschedule || "#book")}">Manage your 1:1</a>`)}\n      ${btn("#book", "Book another 1:1")}`;
+  else if (o && o.left > 0) top = `${line(o.left === PER_MONTH && PER_MONTH === 2 ? "You have two 1:1 calls this month. <strong>Pick a time for the first one while the calendar has room.</strong>" : `You have ${o.left} 1:1 ${o.left === 1 ? "call" : "calls"} left this month. <strong>Pick a time while the calendar has room.</strong>`, plan)}\n      ${btn("#book", "Book a 1:1")}`;
+  else top = `${line("Both of this month’s 1:1 calls are booked or done.", plan)}\n      ${btn("#book", "See the calendar")}`;
+  const count = o ? `This month: ${o.booked} booked, ${o.left} still open to book.` : "";
+  const body = `<section class="mhero">
+    <div class="inner">
+      <h1>Your 1:1s</h1>
+      ${top}
     </div>
-    <div class="stage" id="oo-stage"></div>
-`}    <p class="note">You’ll wait at the door for a moment until you’re let in.</p>
   </section>
-  <section id="book">
-    <h2>Book a session</h2>
-    <div id="tymeslot-booking" data-username="paint/one-on-one" data-locale="en" data-max-width="900"></div>
-    <p class="note">Calendar not showing? <a href="${LINKS.book}">Book on the booking page</a>.</p>
+
+  <section class="rows">
+    <div class="inner">
+      <div class="item">
+        <h2>How it works</h2>
+        <div class="body">
+          <p>Two 45-minute calls a month, about your plan and what comes next.</p>
+          ${count ? `<p class="muted">${count}</p>` : ""}
+          <p class="muted">To change the time or cancel, use the link in your booking email.</p>
+        </div>
+      </div>
+      <div class="item">
+        <h2>Joining a call</h2>
+        <div class="body">
+          <p>The room opens 10 minutes before your call. You’ll wait at the door for a moment until you’re let in.</p>
+          <p><a class="textlink" href="${room}">Go to the 1:1 room</a></p>
+        </div>
+      </div>
+      <div class="item wide" id="book">
+        <h2>Book a 1:1</h2>
+        <div class="body">
+          <div id="tymeslot-booking" data-username="paint/one-on-one" data-locale="en" data-max-width="900"></div>
+          <p class="muted">Calendar not showing? <a href="${LINKS.book}">Book on the booking page</a>.</p>
+        </div>
+      </div>
+    </div>
   </section>`;
-  return page("Your 1:1", body, s, 200, `<script src="https://book.underpainting.club/embed.js" async></script>\n`);
+  return page("Your 1:1s", body, s, 200, `<script src="https://book.underpainting.club/embed.js" async></script>\n`, "dash");
 }
 
 // ---------- host links for admins (Daily owner tokens, made fresh each visit) ----------

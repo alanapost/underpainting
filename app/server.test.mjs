@@ -146,7 +146,7 @@ test("Tymeslot webhook: wrong token rejected; 1:1 member sees next booking, then
   assert(r.includes("You have two 1:1 calls this month") && r.includes(">Book a 1:1<"), "nudge when nothing booked");
   assert((await hook(mtg("a", Date.now() + 864e5 * 0.5))).status === 200, "hook accepted");
   r = await (await handler(new Request("https://members.test/one-on-one", { headers: { cookie: c } }))).text();
-  assert(r.includes("Your next 1:1 is") && r.includes("https://book.test/r/a"), "next booking shown");
+  assert(r.includes("Your next 1:1:") && r.includes("https://book.test/r/a"), "next booking shown");
   await hook(mtg("b", Date.now() - 5 * 60e3));
   r = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
   assert(r.includes("Your 1:1 is starting") && r.includes("oo-test"), "live 1:1 join on home");

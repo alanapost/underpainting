@@ -185,3 +185,6 @@ body.dash section.mhero { padding: 9rem 0 var(--s6); }
 .mhero .pair { margin-top: var(--s4); }
 .mhero .pair > .status:first-child { margin-top: 0; }
 .mhero .status .dot { margin-right: .85em; }
+/* booking calendar gets the full width of the page */
+.rows .item.wide { grid-template-columns: 1fr; }
+.rows .item.wide .body { max-width: none; }
