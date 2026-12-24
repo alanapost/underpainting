@@ -203,14 +203,15 @@ section.list { padding: var(--s5) 0 var(--s6); }
 .mason { columns: 1; column-gap: var(--s3); }
 @media (min-width: 40rem) { .mason { columns: 2; } }
 @media (min-width: 64rem) { .mason { columns: 3; } }
-.tile { break-inside: avoid; margin: 0 0 var(--s3); }
+.tile { break-inside: avoid; margin: 0 0 var(--s4); }
 .tile .words { display: grid; gap: var(--s2); }
 /* two tile kinds only: dark (an echo of the picture band) and open (text on the page ground) */
 .tile.t-dark .words { background: var(--dark); color: #f6efe4; padding: var(--s4) var(--s3); }
 .tile.has-pic figure { margin-bottom: 0; }
 .tile.has-pic figcaption { margin: var(--s1) 0 var(--s2); }
 .tile.t-dark .area { color: #c9b8a5; }
-.tile.t-open .words { padding: var(--s3) 0 var(--s4); }
+.tile.t-open .words { padding: 0; }
+.tile .words > :last-child { text-box: trim-both cap alphabetic; }
 .tile .t { font: 600 16px/1.3 'Source Serif 4', Georgia, serif; text-box: trim-both cap alphabetic; }
 .tile .area { margin-top: calc(-1 * var(--s1)); }
 .tile .line { font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-weight: 500; font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.08; text-wrap: balance; margin: var(--s1) 0; }
