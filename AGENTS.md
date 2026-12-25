@@ -17,7 +17,7 @@ Underpainting is a one-person studio for people who keep a website, a side proje
 
 ## Commands
 
-- Design check (run before every page push): `bash scripts/design-check.sh`
+- Design check (run before every page push, previews too): `bash scripts/design-check.sh`. It includes the spacing test (`node scripts/spacing-check.mjs`, needs playwright-core). All public pages share one stylesheet, `site.css`; pages have no `<style>`.
 - Members app tests: `node --test app/server.test.mjs`
 - Run the members app locally: `node app/server.mjs` (sign-in needs the real env vars, so most pages need production).
 - Weekly link check (also runs in CI): `node scripts/link-check.mjs`

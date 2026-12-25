@@ -4,14 +4,16 @@
 # Run locally:  bash scripts/design-check.sh
 set -u
 cd "$(dirname "$0")/.."
-PAGES="index.html free-access/index.html influences/index.html"   # public pages; brand/ is an internal reference page
+# Public pages: every tracked .html outside brand/ (an internal reference page) and members/ (old forwarders). New pages are picked up automatically.
+PAGES=$(git ls-files '*.html' | grep -vE '^(brand|members)/')
+SHARED_CSS=site.css   # the one stylesheet every public page links
 fail=0
 flag() { echo "DESIGN: $1"; fail=1; }
 
 for f in $PAGES; do
   [ -f "$f" ] || continue
   text=$(perl -0pe 's/<(style|script)\b.*?<\/\1>//gis; s/<[^>]+>/ /g' "$f")
-  css=$(perl -0ne 'print $1 while /<style\b[^>]*>(.*?)<\/style>/gis' "$f")
+  css="$(perl -0ne 'print $1 while /<style\b[^>]*>(.*?)<\/style>/gis' "$f")$(cat "$SHARED_CSS")"
 
   # T5 Copy voice: hype verbs; T5b project voice: no we/us, say "your plan"
   m=$(grep -oiwE 'elevate|supercharge|unlock|unleash|seamless(ly)?|empower(ing)?|revolutioni[sz]e|game-?changer|effortless(ly)?|leverage|transformative|cutting-edge|next-level' <<<"$text" | sort -u | tr '\n' ' ')
@@ -58,7 +60,7 @@ done
 
 # T12 Same frame on every page (user, 2026-12-24, after the influences page shipped without it): each public page opens
 # with the home page's menu and dark picture band. A page that doesn't yet is listed in FRAME_EXCEPTIONS with a reason.
-FRAME_EXCEPTIONS="free-access/index.html"   # older form page, built before the new look; to be brought in line
+FRAME_EXCEPTIONS=""   # none: every public page uses the shared frame
 for f in $PAGES; do
   [ -f "$f" ] || continue
   grep -qx "$f" <<<"$(tr ' ' '\n' <<<"$FRAME_EXCEPTIONS")" && continue
@@ -77,17 +79,34 @@ budget() { # file  max-font-sizes  max-colors  css
   [ "$n" -gt "$2" ] && flag "$1 uses $n font sizes (budget $2): reuse a size from DESIGN.md Style reference"
   [ "$c" -gt "$3" ] && flag "$1 uses $c colors (budget $3): reuse a color from DESIGN.md Style reference"
 }
-budget index.html 13 23 "$(perl -0ne 'print $1 while /<style\b[^>]*>(.*?)<\/style>/gis' index.html)"
+budget site.css 12 23 "$(cat site.css)"
 budget members/style.css 12 28 "$(cat members/style.css)"
 
 # T11 Style guide stays current (user, 2026-12-24): a commit that adds or changes CSS rules must also change DESIGN.md,
 # or say in its message why no rule changed ("design: no rule change, <reason>"). Checks the last commit only.
 if git rev-parse -q --verify HEAD~1 >/dev/null 2>&1; then
   changed=$(git diff --name-only HEAD~1 HEAD)
-  css_added=$(git diff -U0 HEAD~1 HEAD -- index.html members/style.css | grep -E '^\+[^+].*[a-z-]+:[^;{}]+;.*\}' | head -1)
+  css_added=$(git diff -U0 HEAD~1 HEAD -- site.css members/style.css | grep -E '^\+[^+].*[a-z-]+:[^;{}]+;.*\}' | head -1)
   if [ -n "$css_added" ] && ! grep -qx 'DESIGN.md' <<<"$changed" && ! git log -1 --format=%B | grep -qi 'design: no rule change'; then
     flag "last commit changes CSS but not DESIGN.md: update the Style reference, or add 'design: no rule change, <reason>' to the commit message"
   fi
+fi
+
+# T14 Lean code (user, 2026-12-25: "impressively lean in code"): one shared stylesheet, no page-level styles, and size limits
+# that may only go down. Sizes on 2026-12-25: site.css 17.8 KB, largest page 18.0 KB (influences).
+MAX_CSS=18500; MAX_PAGE=19000
+[ "$(wc -c < site.css)" -gt "$MAX_CSS" ] && flag "site.css is $(wc -c < site.css) bytes (limit $MAX_CSS): remove a rule before adding one"
+for f in $PAGES; do
+  [ "$(wc -c < "$f")" -gt "$MAX_PAGE" ] && flag "$f is $(wc -c < "$f") bytes (limit $MAX_PAGE)"
+  grep -qi '<style' "$f" && flag "$f has its own <style>: put the rule in site.css so every page shares it"
+  grep -q 'href="/site.css"' "$f" || flag "$f does not link /site.css"
+done
+
+# T13 Spacing (DESIGN.md "Spacing"): renders every public page and measures each gap. Needs playwright-core and Chromium.
+if node -e "require.resolve('playwright-core')" 2>/dev/null || node -e "require.resolve('playwright')" 2>/dev/null; then
+  node scripts/spacing-check.mjs || fail=1
+else
+  echo "note: spacing check (T13) not run here: playwright-core is not installed"
 fi
 
 [ "$fail" -eq 0 ] && echo "Design check passed."

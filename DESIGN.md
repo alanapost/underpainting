@@ -40,6 +40,8 @@ Run before pushing a page change. **Auto** = `bash scripts/design-check.sh` (als
 | T7 | No emoji; any icon is monochrome and does a job. | Auto (emoji) + Look |
 | T8 | Exactly one primary button in view at a time. | Look |
 | T10 | Style budget: the number of different font sizes and hex colors in each stylesheet may only go down. A new page uses the parts in "Style reference" below; a new size or color must replace one, not add one. | Auto |
+| T13 | Spacing: every visible gap on every public page, at phone and desktop width, matches the rule for what it sits between ("Spacing" below). Measured from the rendered page by `scripts/spacing-check.mjs`, baseline to cap top, ±6px. New pages are found automatically. | Auto |
+| T14 | Lean code: one stylesheet, `site.css`, linked by every public page; no `<style>` in a page; size limits in `scripts/design-check.sh` that may only go down. | Auto |
 | T9 | No unapproved outside company: no Google or other ad-company names, links or scripts, and every outside link is on the approved list in `scripts/design-check.sh`. | Auto |
 
 ## Style reference
@@ -48,7 +50,21 @@ The small set of styles every page is built from. Check a design against this li
 
 **Status:** the parts are Live (home page and members page, verified 2026-12-24 by screenshots). The token set is Planned: the two stylesheets still carry older sizes and colors; T10 stops them growing while they are merged down to this set.
 
-**Spacing** (only these): s1 .5rem · s2 1rem · s3 1.5rem · s4 2.5rem · s5 4rem · s6 6rem. Line to its own link: s3. A form's status message ("Sent…") and the note under a form: s3 above each. A question to its answer (FAQ): s3. Between groups: s4. Before the one button: s5. Section padding: s5–s6.
+**Spacing** (scale, only these): s1 .5rem · s2 1rem · s3 1.5rem · s4 2.5rem · s5 4rem · s6 6rem. All text is trimmed to cap height and baseline (`text-box`), so the space set in `site.css` is the space you see. Rules by what a gap sits between, phone / desktop, tested by T13 (Live 2026-12-25, after the owner had to point out uneven gaps one by one):
+
+| Between | Gap |
+|---|---|
+| Two blocks of text, text and its link, a line and its text | s3 (24px); a heading or display line to its text may be s2–s3 |
+| A label, area or caption and what it names | s1–s2 |
+| Choices in a list (radio options) | s1–s2 |
+| Two items (rows, tiers, form fields: 32–40px) | s4 / s5, rule included |
+| Tiles | s4 |
+| A section heading and its first item | s4 (s2 to the rule, s3 below it) |
+| A dark edge (picture band, dark row, dark section) and the content on either side | s4 / s5; a dark tile: s4 |
+| Two light sections | s5 / s6 |
+| The picture band's opening text | s1–s4, one composition; the one button s4 below the line above it |
+
+Only exception: the three price links line up across their columns (`.push`), so the gap above a link in a shorter column grows.
 
 **Type** (two faces: Cormorant Garamond for headings, Source Serif 4 for text):
 - Display: home wordmark `clamp(3.4rem, 11vw, 8.5rem)`; page title `clamp(2.8rem, 7vw, 5rem)`.
@@ -62,7 +78,9 @@ The small set of styles every page is built from. Check a design against this li
 **Parts:**
 - Picture band: dark first screen with the under-layer picture and a left-to-right wash; menu on top.
 - Top pattern: a line, its link right under it, a gap, then one button. Several lines stack as pairs. Exactly one button.
-- Row: heading left, text and links right; thin rule between rows.
+- Row: heading left, text and links right; thin rule between rows. A row may start its text with one display line (`.line`); if one row in a list has it, every row has it. A row with a picture puts it under the heading, at most 15rem wide.
+- Dark row (`.feature`, Live 2026-12-25): the one row that matters most, full window width, no rule beside it.
+- Section headings: a section you read through puts its heading on its own line over a thin rule (`.ruled`); a section you look things up in (`.side`: Questions, Privacy) puts it beside the content. Never mix the two in one section. A dark section (`.dark`) uses the picture texture and alternates with light ones.
 - Account group: group heading left, actions right; each action names what it does and where it opens.
 - Text link: bold, with an arrow in front. Button: cream on the picture, accent elsewhere.
 - Hover and keyboard focus: the charcoal sweep behind the link. No underline change, no motion.
@@ -80,7 +98,7 @@ The small set of styles every page is built from. Check a design against this li
 
 ## Building a new page
 
-Start from a copy of `index.html`'s menu, picture band and footer, then add rows. Before publishing, put screenshots of the new page and the home page side by side, on a phone and a desktop, and check the frame matches. If a page seems to need a different frame, ask the owner first; don't write a new variant into this file to fit the build.
+Link `/site.css` and start from a copy of the menu, picture band and footer (inner pages: `influences/index.html`'s header with the wordmark), then add parts from the Style reference. Don't add a `<style>`: if a part is missing, add it to `site.css` and this file. Run the design check (with T13) on the page before showing it to anyone, previews included. Before publishing, put screenshots of the new page and the home page side by side, on a phone and a desktop, and check the frame matches. If a page seems to need a different frame, ask the owner first; don't write a new variant into this file to fit the build.
 
 ## Changing this file
 
