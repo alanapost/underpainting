@@ -7,10 +7,6 @@
 
 <meta name="description" content="Help to set up and improve the way you get things done, mostly on your own: free weekly studio time, a plan, and 1:1 calls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237c3f25'/%3E%3Cpath transform='translate%284.634 25.811%29 scale%280.03206 -0.03206%29' fill='%23f2ece1' d='M572 510Q572 560 549.5 586.5Q527 613 483 613Q480 613 480.0 619.0Q480 625 483 625Q506 625 531.0 623.5Q556 622 585 622Q610 622 634.5 623.5Q659 625 680 625Q682 625 682.0 619.0Q682 613 680 613Q640 613 619.5 586.5Q599 560 599 510V227Q599 152 569.0 98.0Q539 44 485.0 15.5Q431 -13 359 -13Q285 -13 229.0 15.5Q173 44 142.0 97.0Q111 150 111 223V544Q111 573 105.0 587.5Q99 602 81.5 607.5Q64 613 30 613Q27 613 27.0 619.0Q27 625 30 625Q55 625 85.0 623.5Q115 622 150 622Q186 622 216.5 623.5Q247 625 270 625Q273 625 273.0 619.0Q273 613 270 613Q236 613 218.5 607.0Q201 601 195.5 586.0Q190 571 190 542V258Q190 138 242.0 78.5Q294 19 386 19Q474 19 523.0 73.5Q572 128 572 226Z'/%3E%3C/svg%3E">
-<!--
-  No external requests on purpose: no outside fonts, scripts, analytics or cookies. places.js and work-session.js are local.
-  Page picture: images/hero.jpg (credits in images/CREDITS.md; swap steps in OPS-RUNBOOK "Change the home page picture").
--->
 <link rel="stylesheet" href="/site.css">
 </head>
 <body class="home-page">
@@ -173,8 +169,7 @@
   <div class="wrap">
     <p>Underpainting · <a href="mailto:hello@underpainting.club">hello@underpainting.club</a> · <a href="https://billing.stripe.com/p/login/3cIfZga4H9mp8Fwaj28Ra00">Manage or cancel membership</a> · <a href="https://stats.uptimerobot.com/nZorrqIHFV">Status</a></p>
     <p class="credit">Picture: X-ray of Gustav Klimt’s “<a href="https://sammlung.belvedere.at/objects/2483/bauerngarten-mit-sonnenblumen">Bauerngarten mit Sonnenblumen</a>,” 1906, Belvedere, Wien, Inv.-Nr. 3685. Foto: Restaurierung / Belvedere, Wien. <span class="nowrap">Tinted. <button class="bgswap" type="button" aria-label="Switch background" title="Switch background" aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></button></span></p>
-    <script>/* why: lets the owner compare two home backgrounds; remove once one is chosen */
-    (function(){var b=document.querySelector('.bgswap'),h=document.querySelector('.hero'),i=h.querySelector('.ground img'),a=i.getAttribute('src'),w=a.replace('hero.jpg','hero-weave.jpg');b.hidden=false;b.addEventListener('click',function(){var on=h.classList.toggle('alt');i.src=on?w:a;b.setAttribute('aria-pressed',on);});})();</script>
+    <script>(function(){var b=document.querySelector('.bgswap'),h=document.querySelector('.hero'),i=h.querySelector('.ground img'),a=i.getAttribute('src'),w=a.replace('hero.jpg','hero-weave.jpg');b.hidden=false;b.addEventListener('click',function(){var on=h.classList.toggle('alt');i.src=on?w:a;b.setAttribute('aria-pressed',on);});})();</script>
   </div>
 </footer>
 

@@ -1,15 +1,3 @@
-// "Close my account": POST /account/close from a signed-in member, for their own account only.
-// Cancels their Stripe membership at once, turns off their Pocket ID user (no more sign-ins anywhere),
-// then puts one priority 1 task in the owner's backlog with what is still to do: the data each tool keeps,
-// a possible refund, and any step that failed here.
-//
-// Needs (Fly secrets):
-//   STRIPE_CLOSE_KEY   Stripe restricted key: Customers Read, Subscriptions Write. Nothing else.
-//   POCKET_ID_API_KEY  Pocket ID API key with only the users:write scope (Pocket ID 3.0+).
-// Either can be missing: that step then goes on the task as "do it by hand".
-//
-// The request must come from the members app's own page (Origin header), carry confirm=close, and come with a
-// valid session. It never takes an email or user id from the request: both come from the signed session.
 import { CLOSED_BY_MEMBER, day, nice, stripeCustomer, POCKET, deliver } from "./plan-changes.mjs";
 
 const STRIPE = "https://api.stripe.com/v1";
@@ -25,7 +13,6 @@ async function stripe(key, path, method = "GET", form) {
   return j;
 }
 
-// Cancels every live subscription of every Stripe customer with this email. Returns what it did.
 async function cancelStripe(key, email, now) {
   const out = { customers: [], ended: [] };
   const list = await stripe(key, `/customers?email=${encodeURIComponent(email)}&limit=10`);
@@ -37,7 +24,7 @@ async function cancelStripe(key, email, now) {
       const item = sub.items?.data?.[0];
       const end = item?.current_period_end ?? sub.current_period_end, start = item?.current_period_start ?? sub.current_period_start;
       out.ended.push({ id: sub.id, customer: c.id, cents: item?.price?.unit_amount ?? 0, end, start,
-        free: sub.discount?.coupon?.percent_off === 100 }); // newer API versions don't show the coupon here; the refund note says to check
+        free: sub.discount?.coupon?.percent_off === 100 });
     }
   }
   return out;
@@ -62,7 +49,6 @@ export function closeAccount({ baseUrl, issuer, env, mail, dataDir, adminGroup }
     const now = Math.floor(Date.now() / 1000), who = [s.name, s.email && `(${s.email})`].filter(Boolean).join(" ") || `Pocket ID user ${s.sub}`;
     const result = { payment: "not found", login: "off" }, open = [], later = [], done = [];
 
-    // Payment first: if the login went off but payment kept going, that would be the worse half.
     if (!env.STRIPE_CLOSE_KEY || !s.email) {
       result.payment = "by hand";
       open.push({ title: `Cancel ${who}'s membership in Stripe`, minutes: 3, note: `The members app couldn't do it (${!s.email ? "no email on their login" : "no Stripe key set"}). [Stripe customers](https://dashboard.stripe.com/customers) → search their email → subscription → **Cancel subscription** → **Immediately**.\n\nDone when: no active subscription is left.` });

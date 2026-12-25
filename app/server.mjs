@@ -7,28 +7,6 @@ import { LINKS } from "./links.mjs";
 import { stripeHook } from "./plan-changes.mjs";
 import { closeAccount } from "./close-account.mjs";
 
-// Underpainting members app: signs members in through Pocket ID and serves their page.
-// Plain Node 20+ with no dependencies: `node app/server.mjs` (PORT, default 8000). No database. Settings come from env vars:
-//   BASE_URL            https://members.underpainting.club
-//   OIDC_ISSUER         https://login.underpainting.club
-//   OIDC_CLIENT_ID, OIDC_CLIENT_SECRET   from the Pocket ID app
-//   SESSION_SECRET      32+ random characters
-//   ROOM_WORK_SESSION, ROOM_ONE_TO_ONE   Daily room URLs (kept out of the public repo)
-//   ROOM_INTRO          optional; intro-call room, listed on /host
-//   TYMESLOT_WEBHOOK_TOKEN  optional; token set on Tymeslot's webhook to POST /hooks/tymeslot
-//   STRIPE_WEBHOOK_SECRET   optional; signing secret (whsec_) of the Stripe webhook to POST /hooks/stripe
-//   OPENTODO_TOKEN          openTodo Agent key, limited to the underpainting club workspace: membership changes become tasks
-//   STRIPE_CLOSE_KEY, POCKET_ID_API_KEY  optional; let POST /account/close end a member's payment and login (see app/close-account.mjs)
-//   OPENTODO_URL, OPENTODO_PROJECT, OPENTODO_SECTION  optional; default plan.underpainting.club, project "underpainting club", section Now
-//   DATA_DIR (default /data; a Fly volume) holds bookings.json
-//   SESSIONS_PER_MONTH (default 2)
-//   DAILY_API_KEY       lets admins get host links at /host (rooms are created there if missing)
-//   SMTP_USER, SMTP_PASS  Fastmail login + app password; lets the public free access form email hello@
-//   SMTP_HOST (default smtp.fastmail.com, port 465), MAIL_FROM (default notify@underpainting.club), MAIL_TO (default hello@underpainting.club)
-//   SITE_URL (default https://underpainting.club) where the form lives
-//   COMING_SHOW_FROM (default 5) smallest "people planning to attend" number shown on the public site
-//   INVITES_PER_DAY (default 20) cap on work-session calendar invites emailed per day; MAIL_ORGANIZER (default hello@)
-//   GROUP_COMMUNITY (default "community"), GROUP_ONE_ON_ONE (default "one-on-one"), GROUP_ADMIN (default "admin")
 
 const env = (k, d) => {
   const v = process.env[k] ?? d;
@@ -40,12 +18,11 @@ const ISSUER = env("OIDC_ISSUER", "https://login.underpainting.club");
 const G_COMMUNITY = env("GROUP_COMMUNITY", "community");
 const G_ONE = env("GROUP_ONE_ON_ONE", "one-on-one");
 const G_ADMIN = env("GROUP_ADMIN", "admin");
-const ROOT = new URL("../", import.meta.url); // repo root
+const ROOT = new URL("../", import.meta.url);
 const COOKIE = "up_session";
 const SESSION_DAYS = 14;
 
 
-// ---------- signed cookies (HMAC-SHA256) ----------
 const enc = new TextEncoder();
 let keyP;
 const key = () =>
@@ -74,7 +51,6 @@ const getCookie = (req, name) =>
 const setCookie = (name, value, maxAge) =>
   `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
-// ---------- OIDC (authorization code + PKCE, confidential client) ----------
 let discP;
 const discovery = () =>
   discP ??= fetch(`${ISSUER}/.well-known/openid-configuration`).then((r) => {
@@ -84,7 +60,6 @@ const discovery = () =>
 const randomStr = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
 const sha256 = async (s) => b64u(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s))));
 
-// Only same-site paths: "//evil.com", "/\\evil.com" and tab tricks all resolve off-site and fall back to "/".
 function safeNext(next) {
   try {
     const u = new URL(next, "https://members.invalid");
@@ -142,11 +117,10 @@ async function logout() {
       u.searchParams.set("post_logout_redirect_uri", "https://underpainting.club/");
       dest = u.toString();
     }
-  } catch { /* fall back to the home page */ }
+  } catch { }
   return new Response(null, { status: 302, headers: { location: dest, "set-cookie": setCookie(COOKIE, "", 0) } });
 }
 
-// ---------- pages ----------
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const redirect = (to) => new Response(null, { status: 302, headers: { location: to } });
 const isMember = (s) => s.groups.some((g) => [G_COMMUNITY, G_ONE, G_ADMIN].includes(g));
@@ -177,7 +151,6 @@ const ptDay = (t) => new Date(t).toLocaleDateString("en-US", { timeZone: WS_TZ, 
 const wsRange = (ns) => `${ptDay(ns.start)}, ${ptTime(ns.start)}–${ptTime(ns.end)} Pacific`;
 const inRoomText = (n) => (n && n >= 2 ? ` ${n} people are in the room.` : "");
 
-// Signed-in menu: the same items, in the same order, as the members page. Plan and Chat open the tools themselves.
 function memberNav(s) {
   const dot = nextSession().live ? `<span class="ndot" title="Open now"></span>` : "";
   return `<nav class="mnav" aria-label="Members">
@@ -189,7 +162,6 @@ ${hasOne(s) ? `      <a href="/one-on-one">1:1s</a>\n` : ""}      <a href="${LIN
     </nav>`;
 }
 
-// The top of the members page. One pattern in every version: a line, its link right under it, a gap, one button.
 async function heroState(s, ones, ns, now = Date.now()) {
   const dot = `<span class="dot" aria-hidden="true"></span>`;
   const line = (text, link) => `<p class="status">${text}</p>\n      <p class="calline">${link}</p>`;
@@ -198,7 +170,6 @@ async function heroState(s, ones, ns, now = Date.now()) {
   const studio = line(`Next studio time: <strong>${wsRange(ns)}</strong>`, `<a class="textlink" href="/members/work-session.ics" download>Add studio time to your calendar</a>`);
   if (isAdmin(s) && now >= ns.start - 30 * 60e3 && now < ns.end) {
     const early = now < ns.start;
-    // Before the start, no count: Daily's presence may not include people knocking at the door, so a number could be wrong.
     const who = early ? "" : inRoomText(await inRoom());
     return `${line(`${dot}${early ? `Studio time starts at ${ptTime(ns.start)} Pacific.` : `Studio time is open now, until ${ptTime(ns.end)} Pacific.`}${who}`, `<a class="textlink" href="/host">All host links</a>`)}
       ${btn("/host/studio-time", "Start studio time as host")}`;
@@ -313,17 +284,15 @@ ${one ? `            <li><span class="plain">Manage your 1:1s</span><span>Change
   return page("Members", body, s, 200, "", "dash");
 }
 
-// One press starts studio time as host: a fresh owner link, admins only (checked here, on the server).
 async function hostStudio(s) {
   try { return redirect(await hostLink(env("ROOM_WORK_SESSION"))); }
   catch (e) { return page("Host", `  <div class="intro"><h1>Host</h1><p>${esc(String(e.message ?? e))}. Check DAILY_API_KEY in the app's secrets.</p></div>`, s, 502); }
 }
 
-// ---------- 1:1 bookings (from Tymeslot webhooks, kept in one JSON file) ----------
 const DATA_DIR = process.env.DATA_DIR ?? "/data";
 const PER_MONTH = Number(process.env.SESSIONS_PER_MONTH ?? 2);
 const ONE_SLUG = "one-on-one";
-let bookings = null; // { [uid]: { email, start, end, status, slug, name, reschedule } }
+let bookings = null;
 
 async function loadBookings() {
   if (bookings) return bookings;
@@ -337,7 +306,6 @@ async function saveBookings() {
 }
 
 async function tymeslotHook(req) {
-  // Signature header "t=TIMESTAMP,v1=HEX": HMAC-SHA256 of `${t}.${rawBody}` keyed with the token; reject if older than 5 minutes.
   const key = process.env.TYMESLOT_WEBHOOK_TOKEN, raw = await req.text();
   const sig = Object.fromEntries((req.headers.get("x-tymeslot-signature") ?? "").split(",").map((kv) => kv.trim().split("=")));
   const fresh = Math.abs(Date.now() / 1000 - Number(sig.t)) <= 300;
@@ -346,9 +314,8 @@ async function tymeslotHook(req) {
   if (!want || !fresh || got.length !== want.length || !timingSafeEqual(Buffer.from(got), Buffer.from(want))) return new Response("no", { status: 401 });
   let body = null; try { body = JSON.parse(raw); } catch {}
   const m = body?.data?.meeting;
-  if (!m?.uid) return new Response("ok"); // test pings and other events
+  if (!m?.uid) return new Response("ok");
   await loadBookings();
-  // Retries are harmless (same uid overwrites); a late retry of an older update must not undo a newer one.
   const prev = bookings[m.uid];
   if (prev?.updated && m.updated_at && Date.parse(m.updated_at) < Date.parse(prev.updated)) return new Response("ok");
   bookings[m.uid] = { updated: m.updated_at ?? "",
@@ -356,7 +323,7 @@ async function tymeslotHook(req) {
     start: m.start_time, end: m.end_time, status: m.status ?? "", slug: m.booking_page?.slug ?? "",
     reschedule: m.urls?.reschedule ?? "",
   };
-  const cutoff = Date.now() - 400 * 864e5; // keep about a year
+  const cutoff = Date.now() - 400 * 864e5;
   for (const [k, b] of Object.entries(bookings)) if (Date.parse(b.end) < cutoff) delete bookings[k];
   await saveBookings();
   return new Response("ok");
@@ -439,7 +406,6 @@ function oneOnOne(s, o) {
   return page("Your 1:1s", body, s, 200, `<script src="https://book.underpainting.club/embed.js" async></script>\n`, "dash");
 }
 
-// ---------- host links for admins (Daily owner tokens, made fresh each visit) ----------
 const isAdmin = (s) => s.groups.includes(G_ADMIN);
 const roomName = (url) => new URL(url).pathname.replace(/^\//, "");
 
@@ -489,7 +455,6 @@ function notMember(s) {
   <a href="${LINKS.contact}">Ask by email</a></div></section>`, s, 403);
 }
 
-// ---------- static files from the repo (styles, scripts, fonts, brand) ----------
 const TYPES = { css: "text/css", js: "text/javascript", woff2: "font/woff2", svg: "image/svg+xml", png: "image/png", ico: "image/x-icon", ics: "text/calendar", txt: "text/plain" };
 const STATIC = /^\/(members\/(style\.css|members\.js|work-session\.ics|vendor\/[\w.-]+)|fonts\/[\w.-]+|brand\/[\w.-]+\.(svg|png|ico))$/;
 
@@ -503,8 +468,6 @@ async function serveStatic(path) {
   }
 }
 
-// ---------- public free access form (POST from underpainting.club/free-access/, emailed to hello@) ----------
-// Minimal SMTP over TLS (port 465, AUTH PLAIN). No dependencies; one message per connection.
 function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, text, mime, tls = {} }) {
   return new Promise((resolve, reject) => {
     const sock = tlsConnect({ host, port, servername: host, ...tls });
@@ -528,7 +491,6 @@ function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, te
     };
     const hdr = (v) => /^[\x20-\x7e]*$/.test(v) ? v : `=?UTF-8?B?${Buffer.from(v).toString("base64")}?=`;
     const b64 = (t) => Buffer.from(t.replace(/\r?\n/g, "\r\n")).toString("base64").replace(/.{76}/g, "$&\r\n");
-    // mime: { type, body } for a ready-made multipart body (calendar invites); otherwise plain text.
     const body = mime ? mime.body : b64(text);
     const msg = [
       `From: Underpainting <${from}>`, `To: ${to}`, ...(replyTo ? [`Reply-To: ${replyTo}`] : []),
@@ -543,7 +505,7 @@ function smtpSend({ host, port = 465, user, pass, from, to, replyTo, subject, te
       await step(`MAIL FROM:<${from}>`, [250]);
       await step(`RCPT TO:<${to}>`, [250, 251]);
       await step("DATA", [354]);
-      await step(msg + "\r\n.", [250]); // base64 body never starts a line with "."
+      await step(msg + "\r\n.", [250]);
       sock.end("QUIT\r\n");
       resolve();
     })().catch((e) => { sock.destroy(); reject(e); });
@@ -555,7 +517,7 @@ const onClose = closeAccount({ baseUrl: BASE_URL, issuer: ISSUER, env: process.e
 const onStripe = stripeHook({ dataDir: DATA_DIR, env: process.env, mail, groups: { community: G_COMMUNITY, one: G_ONE } });
 
 const SITE = process.env.SITE_URL ?? "https://underpainting.club";
-const hits = new Map(); // ip -> recent submit times; resets on restart, which is fine
+const hits = new Map();
 function limited(ip, now = Date.now()) {
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3600e3);
   recent.push(now); hits.set(ip, recent);
@@ -567,7 +529,7 @@ async function freeAccess(req) {
   let f;
   try { f = await req.formData(); } catch { return back("error=1"); }
   const g = (k, n = 4000) => String(f.get(k) ?? "").trim().slice(0, n);
-  if (g("website")) return back("sent=1"); // honeypot: bots fill it, people never see it
+  if (g("website")) return back("sent=1");
   const ip = req.headers.get("fly-client-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
   if (limited(ip)) return back("error=1");
   const one = (v) => v.replace(/[\r\n]+/g, " ");
@@ -593,10 +555,6 @@ async function freeAccess(req) {
 }
 
 
-// ---------- public work session: next time, "I'll come this week" count, who's in the room ----------
-// The count is one number per session in DATA_DIR/coming.json: no names, emails or IPs are stored.
-// It belongs to the next session, so it starts again at 0 once a session ends.
-// Below SHOW_FROM the number isn't shown to visitors (an empty room shouldn't be advertised); /host always shows it.
 const WS_TZ = "America/Los_Angeles", WS_START_H = 10, WS_LEN_MIN = 90, WS_EARLY_MIN = 10;
 const SHOW_FROM = Number(process.env.COMING_SHOW_FROM ?? 5);
 function laParts(t) {
@@ -617,7 +575,7 @@ export function nextSession(now = Date.now()) {
   }
 }
 
-let coming = null; // { key, count }
+let coming = null;
 async function loadComing(key) {
   if (!coming) { try { coming = JSON.parse(await readFile(`${DATA_DIR}/coming.json`, "utf8")); } catch { coming = { key, count: 0 }; } }
   if (coming.key !== key) coming = { key, count: 0 };
@@ -629,7 +587,7 @@ async function saveComing() {
   await rename(`${DATA_DIR}/coming.json.tmp`, `${DATA_DIR}/coming.json`);
 }
 
-let presence = { at: 0, n: null }; // cached 30 s so a busy page doesn't call Daily on every view
+let presence = { at: 0, n: null };
 async function inRoom() {
   if (!process.env.DAILY_API_KEY) return null;
   if (Date.now() - presence.at < 30e3) return presence.n;
@@ -655,8 +613,8 @@ async function wsStatus(req) {
   const body = {
     start: new Date(ns.start).toISOString(), end: new Date(ns.end).toISOString(), live: ns.live,
     coming: c.count >= SHOW_FROM ? c.count : null, you: getCookie(req, COMING_COOKIE) === ns.key,
-    online: online !== null && online >= 2 ? online : null, // 1 is just the host
-    member: await isSignedInMember(req), // yes/no only: the home page sends members straight to /join
+    online: online !== null && online >= 2 ? online : null,
+    member: await isSignedInMember(req),
   };
   return new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors() } });
 }
@@ -675,7 +633,7 @@ async function wsComing(req, undo) {
   if (ok && undo && mine) { c.count = Math.max(0, c.count - 1); await saveComing(); cookie = setCookie(COMING_COOKIE, "", 0); }
   const h = new Headers(cors());
   if (cookie) h.append("set-cookie", cookie);
-  if (!(req.headers.get("accept") ?? "").includes("application/json")) { // plain form post, no JavaScript
+  if (!(req.headers.get("accept") ?? "").includes("application/json")) {
     h.set("location", `${SITE}/#work-session`);
     return new Response(null, { status: 303, headers: h });
   }
@@ -683,7 +641,6 @@ async function wsComing(req, undo) {
   return new Response(JSON.stringify({ coming: c.count >= SHOW_FROM ? c.count : null, you: undo ? false : (mine || !!cookie) }), { headers: h });
 }
 
-// Public door for calendars: opens the room from 10 minutes before the start; otherwise says when.
 async function wsJoin(req) {
   const ns = nextSession();
   if (ns.live) return redirect(env("ROOM_WORK_SESSION"));
@@ -702,15 +659,11 @@ ${next}
   </div>`, null, 200, "", "full");
 }
 
-// ---------- calendar invite by email (public form on the home page) ----------
-// Sends one calendar invitation that mail apps show with "add to calendar". The address is used to send it and
-// is not stored. Limits: 3 an hour per IP, 1 a day per address (kept only as a hash in memory), INVITES_PER_DAY overall.
 const INVITES_PER_DAY = Number(process.env.INVITES_PER_DAY ?? 20);
 const ORGANIZER = process.env.MAIL_ORGANIZER ?? "hello@underpainting.club";
 let invitesToday = { day: "", n: 0, sent: new Set() };
 const ipInvites = new Map();
 const icsText = (t) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-// Fold at 75 bytes (RFC 5545), never inside a character.
 const icsFold = (line) => {
   const out = []; let cur = "";
   for (const ch of line) {
@@ -775,7 +728,7 @@ async function wsInvite(req) {
   if (origin && origin !== SITE && origin !== BASE_URL) return new Response("no", { status: 403 });
   let f;
   try { f = await req.formData(); } catch { return done("error", 400); }
-  if (String(f.get("website") ?? "")) return done("sent"); // honeypot
+  if (String(f.get("website") ?? "")) return done("sent");
   const to = String(f.get("email") ?? "").trim().toLowerCase().slice(0, 200);
   if (!/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/.test(to)) return done("bad-email", 400);
   const ip = req.headers.get("fly-client-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
@@ -783,7 +736,7 @@ async function wsInvite(req) {
   const today = new Date().toISOString().slice(0, 10);
   if (invitesToday.day !== today) invitesToday = { day: today, n: 0, sent: new Set() };
   const h = createHmac("sha256", env("SESSION_SECRET")).update(to).digest("hex");
-  if (invitesToday.sent.has(h)) return done("sent"); // already sent today; don't send again or say so
+  if (invitesToday.sent.has(h)) return done("sent");
   if (recent.length >= 3 || invitesToday.n >= INVITES_PER_DAY) return done("busy", 429);
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) { console.error("invite: SMTP_USER/SMTP_PASS not set"); return done("error", 503); }
   recent.push(Date.now()); ipInvites.set(ip, recent); if (ipInvites.size > 5000) ipInvites.clear();
@@ -795,11 +748,10 @@ async function wsInvite(req) {
       subject: "Underpainting studio time: Wednesdays, 10am Pacific", mime: inviteMime(to),
     });
   } catch (e) { console.error("invite: send failed", e.message); invitesToday.sent.delete(h); return done("error", 502); }
-  console.log(`invite: sent (${invitesToday.n} today)`); // no address in logs
+  console.log(`invite: sent (${invitesToday.n} today)`);
   return done("sent");
 }
 
-// ---------- router ----------
 export { safeNext };
 export async function handler(req) {
   const { pathname } = new URL(req.url);
@@ -829,7 +781,6 @@ export async function handler(req) {
   return page("Not found", `<div class="intro"><h1>Page not found</h1><p><a href="/">Back to your page</a></p></div>`, s, 404);
 }
 
-// ---------- Node HTTP adapter ----------
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 8000);
   createServer(async (nreq, nres) => {

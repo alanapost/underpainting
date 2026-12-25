@@ -1,4 +1,3 @@
-// Run: node --test app/server.test.mjs
 import test from "node:test";
 process.env.BASE_URL = "https://members.test";
 process.env.OIDC_ISSUER = "https://idp.test";
@@ -80,7 +79,6 @@ test("signed-in non-member gets the membership page", async () => {
 test("tampered cookie is rejected", async () => {
   groups = ["community"];
   const c = await signIn();
-  // Change a middle character of the signature: the last base64 character can carry padding bits only.
   const i = c.length - 10;
   const bad = c.slice(0, i) + (c[i] === "A" ? "B" : "A") + c.slice(i + 1);
   const r = await handler(new Request("https://members.test/", { headers: { cookie: bad } }));
@@ -151,7 +149,7 @@ test("Tymeslot webhook: wrong token rejected; 1:1 member sees next booking, then
   r = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
   assert(r.includes("Your 1:1 is starting") && r.includes("oo-test"), "live 1:1 join on home");
   await hook(mtg("b", Date.now() - 5 * 60e3, { status: "cancelled", updated_at: "2026-11-10T00:10:00Z" }));
-  await hook(mtg("b", Date.now() - 5 * 60e3, { updated_at: "2026-11-10T00:05:00Z" })); // late retry of an older event
+  await hook(mtg("b", Date.now() - 5 * 60e3, { updated_at: "2026-11-10T00:05:00Z" }));
   r = await (await handler(new Request("https://members.test/", { headers: { cookie: c } }))).text();
   assert(!r.includes("Your 1:1 is starting"), "cancelled booking ignored");
   groups = ["community"];
@@ -187,7 +185,6 @@ test("free access form: emails hello@, honeypot, missing fields, rate limit", as
 
 test("work session: count is hidden below 5, one per visitor, undo works, room opens only near start", async () => {
   const { nextSession } = await import("./server.mjs");
-  // Wed 2026-12-30 10:00 PST = 18:00Z; an evening before is not live, 09:55 is.
   const ns = nextSession(Date.parse("2026-12-29T20:00:00Z"));
   assert(ns.key === "2026-12-30" && ns.start === Date.parse("2026-12-30T18:00:00Z") && !ns.live, "next session " + JSON.stringify(ns));
   assert(nextSession(Date.parse("2026-12-30T17:55:00Z")).live, "live 5 min before");
@@ -257,7 +254,6 @@ test("work-session status says only yes/no for signed-in members", async () => {
   assert(j2.member === false, "signed in but not a member: no");
 });
 
-// ---------- Stripe membership changes → openTodo tasks ----------
 test("Stripe changes become one openTodo task each, dated when access must change", async () => {
   const { mail } = await import("./server.mjs");
   const { createHmac } = await import("node:crypto");
@@ -287,7 +283,6 @@ test("Stripe changes become one openTodo task each, dated when access must chang
   try {
     assert((await hook({ type: "customer.created", data: { object: { id: "cus_1" } } }, "whsec_wrong")).status === 401, "bad signature refused");
 
-    // New member on Community + 1:1 (paid with the 100% code: subtotal still names the plan)
     let r = await hook({ type: "checkout.session.completed", created: now, data: { object: { mode: "subscription", subscription: "sub_1", customer: "cus_1", amount_subtotal: 15000, amount_total: 0, customer_details: { name: "Pat Lee", email: "pat@example.com" } } } });
     assert(r.status === 200, "join ok");
     let p = parents()[0];
@@ -295,7 +290,6 @@ test("Stripe changes become one openTodo task each, dated when access must chang
     assert(p.body.section_id === "dcdc932f-ec47-892d-b11c-eb3f304e87a8" && p.auth === "Bearer ot_agent" && p.body.description.startsWith("**Next step:**"), "Now section, agent key, next step");
     assert(calls.filter((c) => c.body.parent_id).length === 4 && calls.some((c) => c.body.title.includes("one-on-one group")), "steps incl. one-on-one group");
 
-    // Downgrade scheduled in the portal for the end of the period, then the downgrade itself: one task, due that day
     calls.length = 0;
     r = await hook({ type: "subscription_schedule.created", created: now, data: { object: { subscription: "sub_1", customer: "cus_1", status: "active", phases: [{ start_date: now - 86400, items: [{ price: "price_one" }] }, { start_date: end, items: [{ price: "price_comm" }] }] } } });
     p = parents()[0];
@@ -304,23 +298,19 @@ test("Stripe changes become one openTodo task each, dated when access must chang
     r = await hook({ type: "customer.subscription.updated", created: end + 30, data: { object: { id: "sub_1", customer: "cus_1", items: { data: [{ price: { unit_amount: 1500 }, current_period_start: end }] } }, previous_attributes: { items: { data: [{ price: { unit_amount: 15000 } }] } } } });
     assert(r.status === 200 && store.size === n, "the downgrade itself adds no second task");
 
-    // Same Stripe event twice: no duplicate
     const up = { type: "customer.subscription.updated", created: now, data: { object: { id: "sub_2", customer: "cus_1", items: { data: [{ price: { unit_amount: 15000 }, current_period_start: now - 9 * 86400 }] } }, previous_attributes: { items: { data: [{ price: { unit_amount: 1500 } }] } } } };
     await hook(up); const m = store.size; await hook(up);
     assert(store.size === m && [...store.values()].some((v) => v.body.title.startsWith("Give Pat Lee") && v.body.due.date === pt(now)), "upgrade: due today, once");
 
-    // Cancel at period end: due on the last day, not before
     calls.length = 0;
     await hook({ type: "customer.subscription.updated", created: now, data: { object: { id: "sub_3", customer: "cus_9", cancel_at: end, cancel_at_period_end: true, items: { data: [{ price: { unit_amount: 1500 } }] } }, previous_attributes: { cancel_at_period_end: false, cancel_at: null } } });
     p = parents()[0];
     assert(p.body.due.date === pt(end) && p.body.title.includes("a member (Stripe customer cus_9)"), "cancel due at end, unknown name falls back");
 
-    // Unrelated update: nothing
     calls.length = 0;
     await hook({ type: "customer.subscription.updated", created: now, data: { object: { id: "sub_1", customer: "cus_1", items: { data: [{ price: { unit_amount: 1500 } }] } }, previous_attributes: { default_payment_method: "pm_x" } } });
     assert(calls.length === 0, "card change: no task");
 
-    // openTodo down: one email with the whole task, 503 so Stripe retries; later the retry creates the task
     down = true;
     const del = { type: "customer.subscription.deleted", created: now, data: { object: { id: "sub_4", customer: "cus_1", ended_at: now, items: { data: [{ price: { unit_amount: 15000 } }] } } } };
     sent.length = 0;
@@ -377,7 +367,6 @@ test("Close my account: ends Stripe, turns off the login, one task with what's l
     assert(tasks.some((t) => t.title.startsWith("Decide on a refund for Sam (m@test)'s 20 unused days")), "refund step");
     assert(tasks.some((t) => t.title.includes("in the chat")) && tasks.some((t) => t.title.includes("1:1 bookings")), "data steps");
 
-    // A failed step lands on the task as still open
     calls.length = 0; pocketFails = true;
     const c2 = await signIn();
     calls.length = 0;
@@ -385,7 +374,6 @@ test("Close my account: ends Stripe, turns off the login, one task with what's l
     const t2 = calls.filter((x) => x.u.startsWith("https://plan.underpainting.club/")).map((x) => JSON.parse(x.body));
     assert(out2.login === "failed" && t2[0].description.includes("**Still open, because it failed here:** Turn off") && t2[1].title.startsWith("Turn off Sam (m@test)'s login"), "open step first");
 
-    // Admins can't close themselves here
     groups = ["admin"];
     const c3 = await signIn();
     assert((await close(c3)).status === 400, "admin refused");

@@ -1,6 +1,3 @@
-// Studio time (code name: work session) on the home page: "I'll come this week", the count once it's 5 or more,
-// and who's in the room while it's on. The members app keeps one number per week and
-// resets it after each session. Without JavaScript the button is a plain form post.
 (function () {
   var API = 'https://members.underpainting.club/work-session/';
   var form = document.getElementById('coming'), text = document.getElementById('coming-text'), btn = document.getElementById('coming-btn');
@@ -8,10 +5,7 @@
   var people = function (n) { return n === 1 ? '1 person' : n + ' people'; };
   var day = function (iso) { return new Date(iso).toLocaleDateString([], { weekday: 'long' }); };
   var state = null;
-
-  // Live dot next to "Studio time" in the menu: on while the session runs.
   var liveDot = function (on) { document.querySelectorAll('.live-dot').forEach(function (d) { d.hidden = !on; }); };
-  // Fallback when the members app can't be reached: Wednesdays 10:00-11:30 Pacific.
   var liveBySchedule = function () {
     var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
       .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
@@ -22,9 +16,7 @@
   function show(s) {
     state = s;
     liveDot(!!s.live);
-    // Signed-in members: the menu's "Studio time" goes straight to the session (or its next time, outside hours).
     if (s.member) document.querySelectorAll('[data-member-href]').forEach(function (a) { a.href = a.getAttribute('data-member-href'); });
-    // While studio time is open: a "join now" pill for every visitor, and the hero button joins too.
     var bar = document.getElementById('onnow'), cta = document.getElementById('hero-cta');
     if (bar) {
       bar.hidden = !s.live;
@@ -60,8 +52,6 @@
       .catch(function () {})
       .then(function () { btn.disabled = false; });
   });
-
-  // Calendar invite by email (any form with class "invite"; each has its own role=status line)
   document.querySelectorAll('form.invite').forEach(function (inv) {
     var note = inv.querySelector('[role=status]');
     inv.addEventListener('submit', function (e) {
@@ -86,9 +76,8 @@
     fetch(API + 'status', { credentials: 'include' })
       .then(function (r) { return r.json(); })
       .then(show)
-      .catch(function () { /* the plain form still works */ });
+      .catch(function () {  });
   };
   check();
-  // Look again every 5 minutes while the page is open, so the "open now" pill appears without a reload.
   setInterval(function () { if (!document.hidden) check(); }, 300000);
 })();

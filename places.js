@@ -1,5 +1,3 @@
-// Free and reduced places. Edit OPEN when a place is given or freed (see OPS-RUNBOOK
-// "Free and reduced access requests"). Used by the home page and /free-access/.
 var OPEN = 5, TOTAL = 5;
 document.querySelectorAll('[data-places]').forEach(function (el) {
   el.textContent = OPEN > 0

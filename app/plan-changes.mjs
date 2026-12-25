@@ -1,23 +1,6 @@
-// Stripe membership changes → a task in the owner's openTodo backlog, with the exact Pocket ID step.
-// Stripe changes the payment, not the access: this tells the owner what to change by hand, and when.
-//
-// POST /hooks/stripe (signed by Stripe). Events used:
-//   checkout.session.completed            new member (Payment Link paid)
-//   customer.created, customer.updated    remembers each customer's name and email (DATA_DIR/stripe-customers.json)
-//   customer.subscription.updated         upgrade or downgrade now, or a cancel set for the end of the period
-//   customer.subscription.deleted         membership ended
-//   subscription_schedule.created/updated a downgrade the portal set for the end of the paid period
-//
-// Every change gets one key (subscription + kind + date in Pacific time). openTodo's Idempotency-Key turns
-// Stripe's repeats, and the second event for the same change (the scheduled downgrade, then the downgrade
-// itself), into the same single task.
-// If openTodo can't be reached: one email to MAIL_TO with the whole task, and a 503 so Stripe tries again
-// (Stripe retries for up to three days). The email is sent once per change (DATA_DIR/stripe-pending.json).
 import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-// Monthly prices in cents. Only two plans exist, so a scheduled change is always the downgrade to Community
-// (the portal only schedules downgrades). Change this when the prices change.
 const PLANS = { 1500: { name: "Community", one: false }, 15000: { name: "Community + 1:1", one: true } };
 const plan = (price) => PLANS[price?.unit_amount] ?? { name: `the plan at ${((price?.unit_amount ?? 0) / 100).toFixed(2)} a month`, one: false };
 
@@ -40,8 +23,6 @@ const checkStep = (cus, what) => ({
   note: `Open [their Stripe page](${stripeCustomer(cus)}).\n\nIf it doesn't show this (they changed their mind), complete this task and its other steps without changing anything.`,
 });
 
-// Turns one Stripe event into zero or one task: { key, title, due, description, steps: [{ title, note, minutes }] }.
-// who(customerId) gives "Name (email)" or a fallback.
 export function taskFor(event, who, groups) {
   const o = event.data?.object ?? {}, prev = event.data?.previous_attributes ?? {};
   const now = event.created ?? Math.floor(Date.now() / 1000);
@@ -67,7 +48,6 @@ export function taskFor(event, who, groups) {
     if (before?.price && item?.price) {
       const from = plan(before.price), to = plan(item.price);
       if (from.name === to.name) return null;
-      // A switch at a period boundary (a scheduled downgrade) dates from the new period; an upgrade dates from now.
       const start = item.current_period_start ?? o.current_period_start;
       const when = start && Math.abs(now - start) < 86400 ? start : now;
       return change(o.id, o.customer, w, from, to, when);
@@ -78,7 +58,7 @@ export function taskFor(event, who, groups) {
   }
 
   if (event.type === "customer.subscription.deleted") {
-    if (o.cancellation_details?.comment === CLOSED_BY_MEMBER) return null; // the close-account route made its own task
+    if (o.cancellation_details?.comment === CLOSED_BY_MEMBER) return null;
     const ended = o.ended_at ?? o.canceled_at ?? now;
     return cancel(o.id, o.customer, who(o.customer), plan(o.items?.data?.[0]?.price), ended, true);
   }
@@ -113,7 +93,6 @@ export function taskFor(event, who, groups) {
   }
 }
 
-// Stripe-Signature: "t=TIMESTAMP,v1=HEX[,v1=HEX]": HMAC-SHA256 of `${t}.${rawBody}`, keyed with the endpoint's whsec_ secret.
 export function stripeSigned(raw, header, secret, nowSec = Date.now() / 1000) {
   if (!secret || !header) return false;
   const parts = header.split(",").map((kv) => kv.trim().split("="));
@@ -130,7 +109,6 @@ async function saveJson(dir, name, data) {
   await rename(`${dir}/${name}.tmp`, `${dir}/${name}`);
 }
 
-// Creates the task and its steps (subtasks, one at a time). The same key always gives the same task ids.
 async function createTask(t, cfg) {
   const post = async (key, body) => {
     const r = await fetch(`${cfg.url}/api/v1/tasks`, {
@@ -138,7 +116,7 @@ async function createTask(t, cfg) {
       headers: { authorization: `Bearer ${cfg.token}`, "content-type": "application/json", "idempotency-key": key },
     });
     if (r.status === 201 || r.status === 200) return (await r.json()).id;
-    if (r.status === 409) return null; // this change already has its task
+    if (r.status === 409) return null;
     throw new Error(`openTodo answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
   };
   const id = await post(t.key, {
@@ -174,7 +152,6 @@ export function stripeHook({ dataDir, env, mail, groups }) {
   };
 }
 
-// Adds the task to openTodo. If that fails: one email to MAIL_TO with the whole task (once per key), and false.
 export async function deliver(task, { dataDir, env, mail }) {
   const cfg = { url: env.OPENTODO_URL ?? "https://plan.underpainting.club", token: env.OPENTODO_TOKEN,
     project: env.OPENTODO_PROJECT ?? "b8f3f737-f1a5-4dab-8636-276318313f07", section: env.OPENTODO_SECTION ?? "dcdc932f-ec47-892d-b11c-eb3f304e87a8" };

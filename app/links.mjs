@@ -1,5 +1,3 @@
-// Every outside link the members app shows, in one place. The app tests check that pages use only these,
-// and scripts/link-check.mjs opens each one weekly. When a tool changes, edit this file only.
 const ISSUER = process.env.OIDC_ISSUER ?? "https://login.underpainting.club";
 export const LINKS = {
   plan: "https://plan.underpainting.club",

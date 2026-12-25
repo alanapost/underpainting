@@ -1,6 +1,3 @@
-/* Underpainting: one stylesheet for every public page. Rules and the reasons behind them: DESIGN.md.
-   Spacing: all text is trimmed to its cap height and baseline, so a gap set here is the gap you see.
-   Use only the spacing roles below; scripts/spacing-check.mjs measures the rendered pages against them. */
 
 @font-face { font-family: 'Cormorant Garamond'; src: url(/fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Cormorant Garamond'; src: url(/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
@@ -12,8 +9,7 @@
   --bg: #efebe4; --paper: #f7f4ee; --ink: #1f1a16; --muted: #615749; --accent: #8a3f22; --accent-ink: #fff; --line: #cfc6b8; --edge: #a99b88;
   --dark: #17110e; --cream: #f6efe4; --cream-2: #e9ddcf; --cream-3: #c9b8a5; --gold: #f0c39d;
   --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem; --s6: 6rem;
-  /* spacing roles: text = between blocks inside one item; item = between items; pad = a dark edge to its content; section = between sections */
-  --text: var(--s3); --item: var(--s4); --pad: var(--s4); --section: var(--s5);
+    --text: var(--s3); --item: var(--s4); --pad: var(--s4); --section: var(--s5);
   --serif: 'Source Serif 4', Charter, Georgia, serif; --display: 'Cormorant Garamond', Garamond, Georgia, serif;
 }
 @media (min-width: 52rem) { :root { --item: var(--s5); --pad: var(--s5); --section: var(--s6); } }
@@ -38,10 +34,8 @@ h3 { font-size: 1.6rem; line-height: 1.1; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hp { position: absolute; left: -9999px; }
 q { quotes: "“" "”" "‘" "’"; }
-/* Icons: Lucide (ISC), inlined SVG, 1em square on the text line; colour follows the text */
 .icon { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-left: .15em; }
 
-/* frame: menu, picture band, footer (every page) */
 .wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
 @media (min-width: 48rem) { .wrap { padding: 0 3rem; } }
 header.top { position: absolute; inset: 0 0 auto; z-index: 3; padding: var(--s3) 0; }
@@ -66,7 +60,6 @@ nav a.login { color: #d9c9b6; }
 .hero.alt .ground img { object-position: 50% 50%; }
 .hero h1 { font-size: clamp(2.8rem, 7vw, 5rem); line-height: 1; letter-spacing: -.01em; }
 .hero .lede { max-width: 48ch; margin-top: var(--s3); color: var(--cream-2); font: 500 max(1.125rem, min(5.5vw, 1.5rem), min(2.6vw, 2rem))/1.25 var(--display); }
-/* the home page's first screen: the whole window, the page scrolls up over it */
 .home-page .hero { position: sticky; top: 0; z-index: 0; min-height: 100vh; min-height: 100svh; }
 @media (prefers-reduced-motion: reduce), (max-height: 34rem) { .home-page .hero { position: relative; } }
 .home-page .hero h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); line-height: .92; text-box: none; }
@@ -85,30 +78,24 @@ footer a { color: var(--muted); }
 .bgswap { all: unset; display: inline-block; vertical-align: -.24em; margin-left: .35em; cursor: pointer; }
 .bgswap:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-/* sections: a dark edge separates on its own, so the space next to it is --pad; two light sections are --section apart */
 main > section:not(.hero) { position: relative; z-index: 1; background: var(--bg); padding: calc(var(--section) / 2) 0; }
 main > :is(.hero, .dark) + section:not(.dark) { padding-top: var(--pad); }
 main > section:not(.hero, .dark):has(+ .dark) { padding-bottom: var(--pad); }
 main > section.dark { padding: var(--pad) 0; color: var(--cream); background: linear-gradient(rgba(23,17,14,.82), rgba(23,17,14,.82)), url(/images/hero-weave.jpg) center / cover; }
-/* section headings: over a rule (.ruled) or beside (.side); see DESIGN.md */
 .ruled { border-top: 1px solid var(--line); padding-top: var(--s3); }
 .dark .ruled { border-color: rgba(246,239,228,.35); }
 @media (min-width: 60rem) { .side > .wrap { display: grid; grid-template-columns: 5fr 6fr; gap: var(--s4); } .side h2 { margin: 0; } }
 @media (max-width: 59.99rem) { .side .wrap > p { padding-top: var(--s3); } }
 
-/* rows: name on the left, text on the right; .feature is the one dark row for what matters most */
-/* a rule between two rows sits halfway: the same space above it as below it */
 .item { display: grid; gap: var(--text); padding: calc(var(--item) / 2) 0; border-top: 1px solid var(--line); }
 .item:last-child { padding-bottom: 0; }
 .wrap > .item:first-child { border-top: 0; padding-top: 0; }
-/* the rule under a section heading belongs to the heading pattern: s2 above, s3 below */
 h2 + .item { padding-top: var(--s3); }
 .item:has(+ .feature) { padding-bottom: var(--item); }
 @media (min-width: 52rem) { .item { grid-template-columns: 5fr 6fr; gap: var(--s4); } .item:has(> figure) > h3 { grid-row: 1; } .item:has(> figure) > .body { grid-column: 2; grid-row: 1 / span 2; } .item > figure { grid-column: 1; } }
 .item h3 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); }
 .item h3 .for { display: block; margin-top: var(--s2); font: italic 400 16px/1.3 var(--serif); color: var(--muted); }
 .item > figure { max-width: 15rem; }
-/* a row's form sits under its heading, like a picture */
 @media (min-width: 52rem) { .item:has(> .act) > .body { grid-column: 2; grid-row: 1 / span 2; } .item > .act { grid-column: 1; grid-row: 2; } }
 .act { display: grid; gap: var(--text); align-content: start; max-width: 30rem; }
 .body, .prose, .stack { display: grid; gap: var(--text); align-content: start; max-width: 36rem; }
@@ -121,7 +108,6 @@ h2 + .item { padding-top: var(--s3); }
 @media (min-width: 52rem) { .dark .prose { grid-template-columns: 5fr 6fr; column-gap: var(--s4); } .dark .prose > .big { grid-row: 1 / span 3; } .dark .prose > p:not(.big) { grid-column: 2; } }
 .dark .prose p:not(.big) { color: var(--cream-2); }
 
-/* prices */
 .tiers { display: grid; gap: calc(var(--item) - var(--s3)); }
 .tier { display: flex; flex-direction: column; gap: var(--text); }
 .price { font-size: 2.6rem; line-height: 1; }
@@ -134,7 +120,6 @@ h2 + .item { padding-top: var(--s3); }
 @media (min-width: 52rem) { .tiers, .more { column-gap: var(--s4); } .tiers { grid-template-columns: repeat(3, 1fr); } .more { grid-template-columns: 1fr 1fr; } }
 .more ol { display: grid; gap: var(--text); padding-left: 1.2rem; }
 
-/* questions */
 details { border-top: 1px solid var(--line); padding: var(--s3) 0; }
 summary { display: block; position: relative; padding-right: var(--s4); font-size: 1.55rem; line-height: 1.2; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -144,7 +129,6 @@ details[open] summary::after { content: "–"; }
 details p { margin-top: var(--text); max-width: 38rem; }
 .side .wrap > p { max-width: 38rem; }
 
-/* links and buttons: one main button per view, text links for the rest */
 .btns { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 .btn { display: inline-block; padding: .8rem 1.3rem; border: 1.5px solid var(--accent); border-radius: 0; font: 600 16px/1.2 var(--serif); text-decoration: none; cursor: pointer; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
@@ -160,7 +144,6 @@ a.ext:hover { text-decoration: underline; }
 .textlink, nav a { padding: .4em .75em; margin: -.4em -.75em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .textlink:hover, nav a:hover, .textlink:focus-visible, nav a:focus-visible { color: var(--cream); text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cfilter id='c' x='-10%' y='-30%' width='120%' height='160%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.25' numOctaves='3' seed='11' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='16' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 1.1' numOctaves='2' seed='15' result='s'/%3E%3CfeColorMatrix in='s' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.6' result='sm'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='1' seed='20' result='g'/%3E%3CfeColorMatrix in='g' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.4' result='gm'/%3E%3CfeComposite in='sm' in2='gm' operator='in' result='tex'/%3E%3CfeComposite in='d' in2='tex' operator='in'/%3E%3C/filter%3E%3Cpath filter='url(%23c)' fill='%231d1713' fill-opacity='0.92' d='M10 22 C40 12 90 10 150 11 C190 12 220 9 234 15 C238 24 236 36 230 44 C180 50 120 49 70 50 C40 51 18 49 6 44 C3 36 4 28 10 22 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 
-/* forms */
 form { display: grid; gap: var(--text); }
 .field, fieldset { display: grid; gap: var(--s1); border: 0; padding: 0; }
 label, legend { font-weight: 600; padding: 0; }
@@ -177,7 +160,6 @@ button.btn { justify-self: start; }
 .err { color: #a24e33; font-size: 16px; }
 .invite label { margin-bottom: calc(var(--s1) - var(--text)); font-weight: 400; }
 
-/* live now: a dot by "Studio time" in the menu, and one pill at the bottom of the window */
 /* why: the dot pulses slowly so the live state is noticed; it is hidden at all other times */
 .live-dot { display: inline-block; width: .5rem; height: .5rem; margin-left: .65rem; vertical-align: .12em; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 0 3px rgba(127,209,139,.25), 0 0 10px 2px rgba(127,209,139,.6); animation: livepulse 2.4s ease-in-out infinite; }
 @keyframes livepulse { 50% { box-shadow: 0 0 0 5px rgba(127,209,139,.12), 0 0 14px 4px rgba(127,209,139,.35); } }
@@ -187,11 +169,9 @@ button.btn { justify-self: start; }
 .onnow-join { flex: none; padding: .45rem 1rem; background: var(--cream); color: var(--dark); font-weight: 600; text-decoration: none; }
 [hidden] { display: none !important; }
 
-/* pictures */
 figcaption { margin-top: var(--s2); font-size: 14px; color: var(--muted); }
 figure img, figure video { width: 100%; background: var(--paper); }
 
-/* tiles: for lists longer than about six items; columns in reading order, dark and open tiles, one gap */
 ul[role=list] { list-style: none; padding: 0; }
 .tile { break-inside: avoid; margin-bottom: var(--s4); }
 .mason { columns: 1; column-gap: var(--s4); }
@@ -207,6 +187,5 @@ ul[role=list] { list-style: none; padding: 0; }
 .area { margin-top: calc(var(--s1) - var(--s2)); font: italic 400 16px/1.3 var(--serif); color: var(--muted); }
 .tile .line { margin-top: calc(var(--s3) - var(--s2)); }
 .line q { font-style: italic; }
-/* a row's line is quieter than its heading */
 .item .line { font-size: 1.6rem; font-style: italic; line-height: 1.2; }
 .text { font-size: 16px; line-height: 1.55; }
