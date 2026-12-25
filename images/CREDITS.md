@@ -11,7 +11,7 @@ Rule: the picture must show a real under-layer (underpainting, X-ray, underdrawi
 
 Old files stay in the public git history after a swap.
 
-- hero-weave.jpg: a close crop of the same Klimt X-ray (Belvedere, Wien), tinted. Used only by the "Switch background" test on the home page (2026-12-24).
+- hero-weave.jpg: a close crop of the same Klimt X-ray (Belvedere, Wien), tinted. Background of the dark "Who it's for" section (user, 2026-12-25) and the "Switch background" test on the home page. The footer credit covers it.
 - Footer background-switch icon: Lucide "images" (lucide-static 1.96.0), ISC license, https://lucide.dev. Inlined in index.html; no outside request.
 - Footer background-switch icon: now Lucide "palette" (same package and license).
 

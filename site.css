@@ -89,7 +89,7 @@ footer a { color: var(--muted); }
 main > section:not(.hero) { position: relative; z-index: 1; background: var(--bg); padding: calc(var(--section) / 2) 0; }
 main > :is(.hero, .dark) + section:not(.dark) { padding-top: var(--pad); }
 main > section:not(.hero, .dark):has(+ .dark) { padding-bottom: var(--pad); }
-main > section.dark { padding: var(--pad) 0; color: var(--cream); background: linear-gradient(rgba(23,17,14,.82), rgba(23,17,14,.82)), url(/images/hero.jpg) center / cover; }
+main > section.dark { padding: var(--pad) 0; color: var(--cream); background: linear-gradient(rgba(23,17,14,.82), rgba(23,17,14,.82)), url(/images/hero-weave.jpg) center / cover; }
 /* headings: sections you read through put the heading on its own line over a rule; sections you look things up in (.side) put it beside */
 .ruled { border-top: 1px solid var(--line); padding-top: var(--s3); }
 .dark .ruled { border-color: rgba(246,239,228,.35); }
