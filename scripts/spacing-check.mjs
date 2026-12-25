@@ -23,7 +23,7 @@ const RULES = {
   // the picture band's opening text is one composition: looser steps, same scale
   'band head>text': [[8, 40], [8, 40]], 'band text>text': [[16, 40], [16, 40]], 'band head>head': [[8, 40], [8, 40]], 'band text>action': [[24, 40], [24, 40]], 'band head>action': [[24, 40], [24, 40]], 'band action>action': [40, 40], 'band action>text': [[16, 24], [16, 24]],
   // between items, sections and dark edges
-  'field-row': [[32, 40], [32, 40]], 'row>row': [[32, 56], [32, 56]], 'tile>tile': [40, 40], 'item>item': [40, 64], 'heading>items': [40, 40],
+  'field-row': [[32, 40], [32, 40]], 'row>row': [[32, 56], [32, 56]], 'tile>tile': [40, 64], 'item>item': [40, 64], 'heading>items': [40, 40],
   'rule balance': [0, 0], 'dark-edge>content': [40, 64], 'content>dark-edge': [40, 64], 'section>section': [64, 96],
 };
 const TOL = 6;

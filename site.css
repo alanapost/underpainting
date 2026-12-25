@@ -193,10 +193,10 @@ figure img, figure video { width: 100%; background: var(--paper); }
 
 /* tiles: for lists longer than about six items; columns in reading order, dark and open tiles, one gap */
 ul[role=list] { list-style: none; padding: 0; }
-.mason { columns: 1; column-gap: var(--s3); }
-@media (min-width: 40rem) { .mason { columns: 2; } }
-@media (min-width: 64rem) { .mason { columns: 3; } }
 .tile { break-inside: avoid; margin-bottom: var(--s4); }
+.mason { columns: 1; column-gap: var(--s4); }
+@media (min-width: 40rem) { .mason { columns: 2; } }
+@media (min-width: 64rem) { .mason { columns: 3; column-gap: var(--s5); } .tile { margin-bottom: var(--s5); } }
 .tile:last-child { margin-bottom: 0; }
 .tile figure { margin-bottom: var(--s2); }
 .words { display: grid; gap: var(--s2); }
