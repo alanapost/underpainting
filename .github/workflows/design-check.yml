@@ -13,4 +13,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      # The spacing test (T13) needs playwright-core (user said yes, 2026-12-25). It uses the Chromium
+      # already on GitHub's Ubuntu runner, so no browser is downloaded. --no-save keeps the repo free of package files.
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1.66.1
       - run: bash scripts/design-check.sh
+        env:
+          CHROMIUM: /usr/bin/chromium
