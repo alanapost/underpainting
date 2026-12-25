@@ -31,7 +31,7 @@ Run before pushing a page change. **Auto** = `bash scripts/design-check.sh` (als
 
 | # | Test | How |
 |---|------|-----|
-| T1 | Each border, gradient, animation and color change answers "what state or level does this show?" Animations/gradients carry a `/* why: ... */` comment. | Auto (comment) + Look |
+| T1 | Each border, gradient, animation and color change answers "what state or level does this show?" No explanatory comments in the code (user, 2026-12-25); the reason lives in this file. | Look |
 | T2 | No monospace type, eyebrow labels or decorative numbers. | Auto (mono) + Look |
 | T3 | Every badge, pill or tag marks a live, important or non-default state. Count them; zero is normal. | Look |
 | T4 | No tool or stack names in public copy (Vikunja, openTodo, Pocket ID, Fly.io, Claude, etc.). | Auto |

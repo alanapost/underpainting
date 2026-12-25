@@ -39,10 +39,6 @@ for f in $PAGES; do
   # T2 Eyebrows: no monospace type on public pages
   grep -qiE 'monospace|[a-z ]mono[\x27" ,;]' <<<"$css" && flag "$f uses a monospace font"
 
-  # T1 Motivation: animation and gradients need a reason written next to them
-  if grep -qiE '@keyframes|animation:|linear-gradient|radial-gradient' <<<"$css"; then
-    grep -qiE '/\*[^*]*why:' <<<"$css" || flag "$f has animation/gradient with no /* why: ... */ comment"
-  fi
 done
 
 # T9 Outside companies: only ones the user said yes to. Scans the whole file, scripts and styles included.
