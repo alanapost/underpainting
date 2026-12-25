@@ -61,10 +61,10 @@
   </div>
 </footer>
 <script>/* why: the one moving picture plays when it is fully on screen, again each time it comes back into view, and never for people who ask for less motion; it ends on the finished painting */
-(function(){var v=document.querySelector('video.once');if(!v)return;
+(function(){var v=document.querySelector('video.once');if(!v)return;v.muted=true;
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
-var t;new IntersectionObserver(function(e){if(e[0].isIntersecting){t=setTimeout(function(){v.currentTime=0;v.play().catch(function(){});},400);}else{clearTimeout(t);}},{threshold:.95}).observe(v);
-v.addEventListener('click',function(){v.currentTime=0;v.play();});})();</script>
+var t;new IntersectionObserver(function(e){if(e[0].isIntersecting){t=setTimeout(function(){v.currentTime=0;v.play().catch(function(){});},1000);}else{clearTimeout(t);}},{threshold:.95}).observe(v);
+v.addEventListener('click',function(){v.currentTime=0;v.play().catch(function(){});});})();</script>
 
 </body>
 </html>
