@@ -57,7 +57,8 @@ The small set of styles every page is built from. Check a design against this li
 | Two blocks of text, text and its link, a line and its text | s3 (24px); a heading or display line to its text may be s2–s3 |
 | A label, area or caption and what it names | s1–s2 |
 | Choices in a list (radio options) | s1–s2 |
-| Two items (rows, tiers, form fields: 32–40px) | s4 / s5, rule included |
+| Two items (rows, tiers, form fields: 32–40px) | s4 / s5, rule included; a rule between them sits halfway, same space above and below (tested) |
+| A group heading over several lines ("Before you decide") and its text | s3 / s3 + s1 |
 | Tiles | s4 |
 | A section heading and its first item | s4 (s2 to the rule, s3 below it) |
 | A dark edge (picture band, dark row, dark section) and the content on either side | s4 / s5; a dark tile: s4 |
@@ -78,7 +79,7 @@ No exceptions: a link sits the same distance below the last line of its own colu
 **Parts:**
 - Picture band: dark first screen with the under-layer picture and a left-to-right wash; menu on top.
 - Top pattern: a line, its link right under it, a gap, then one button. Several lines stack as pairs. Exactly one button.
-- Row: heading left, text and links right; thin rule between rows. A row may start its text with one display line (`.line`); if one row in a list has it, every row has it. A row with a picture puts it under the heading, at most 15rem wide.
+- Row: heading left, text and links right; thin rule between rows. A row may start its text with one line (`.line`), italic and one step smaller than the row's heading so the two don't compete; if one row in a list has it, every row has it. A row's form goes in the left column under the heading, like a picture. A row with a picture puts it under the heading, at most 15rem wide.
 - Dark row (`.feature`, Live 2026-12-25): the one row that matters most, full window width, no rule beside it.
 - Section headings: a section you read through puts its heading on its own line over a thin rule (`.ruled`); a section you look things up in (`.side`: Questions, Privacy) puts it beside the content. Never mix the two in one section. A dark section (`.dark`) uses the picture texture and alternates with light ones.
 - Account group: group heading left, actions right; each action names what it does and where it opens.

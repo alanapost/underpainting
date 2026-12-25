@@ -14,7 +14,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 // Rules in px: [phone, desktop]; every gap may be off by TOL (glyph overshoot, rounding).
 const RULES = {
   // inside one item
-  'text>text': [24, 24], 'head>text': [[16, 24], [16, 24]], 'text>head': [[16, 24], [16, 24]], 'head>head': [[16, 24], [16, 24]],
+  'text>text': [24, 24], 'head>text': [[16, 24], [16, 32]], 'text>head': [[16, 24], [16, 24]], 'head>head': [[16, 24], [16, 24]],
   'text>action': [24, 24], 'head>action': [24, 24], 'action>text': [[16, 24], [16, 24]], 'action>action': [24, 24],
   'text>field': [[8, 16], [8, 16]], 'field>text': [[8, 16], [8, 16]], 'field>action': [[16, 24], [16, 24]], 'action>field': [[16, 24], [16, 24]],
   'small>small': [[16, 24], [16, 24]], 'small>text': [[16, 24], [16, 24]], 'text>small': [[16, 24], [16, 24]], 'small>action': [24, 24], 'action>small': [[16, 24], [16, 24]], 'head>small': [[16, 24], [16, 24]], 'small>head': [[16, 24], [16, 24]], 'field>small': [[16, 24], [16, 24]],
@@ -24,7 +24,7 @@ const RULES = {
   'band head>text': [[8, 40], [8, 40]], 'band text>text': [[16, 40], [16, 40]], 'band head>head': [[8, 40], [8, 40]], 'band text>action': [[24, 40], [24, 40]], 'band head>action': [[24, 40], [24, 40]], 'band action>action': [40, 40], 'band action>text': [[16, 24], [16, 24]],
   // between items, sections and dark edges
   'field-row': [[32, 40], [32, 40]], 'row>row': [[32, 56], [32, 56]], 'tile>tile': [40, 40], 'item>item': [40, 64], 'heading>items': [40, 40],
-  'dark-edge>content': [40, 64], 'content>dark-edge': [40, 64], 'section>section': [64, 96],
+  'rule balance': [0, 0], 'dark-edge>content': [40, 64], 'content>dark-edge': [40, 64], 'section>section': [64, 96],
 };
 const TOL = 6;
 const WIDTHS = [390, 1280];
@@ -106,6 +106,17 @@ function measure() {
     add('content>dark-edge', s.txt, '[dark section end]', s.db - s.b);
   }
   for (let i = 1; i < secs.length; i++) { const a = secs[i - 1], c = secs[i]; add(a.dt != null || c.dt != null ? 'content>dark-edge' : 'section>section', a.txt, c.txt, (c.dt ?? c.t) - (a.db ?? a.b)); }
+  // 4. a rule between two blocks sits halfway: the gap above it matches the gap below it
+  for (const el of document.querySelectorAll('main *')) {
+    const c = getComputedStyle(el), prev = el.previousElementSibling;
+    if (!(parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none') || !prev || prev.matches('h1,h2,h3') || el.matches(LEAF) || boxy(el) || !shown(el)) continue;
+    const line = el.getBoundingClientRect().top + scrollY;
+    if (prev.getBoundingClientRect().bottom + scrollY > line + 1) continue; // side by side, not above
+    const up = leaves.filter(l => prev.contains(l.e)), down = leaves.filter(l => el.contains(l.e));
+    if (!up.length || !down.length) continue;
+    const above = line - Math.max(...up.map(l => l.b)), below = Math.min(...down.map(l => l.t)) - line;
+    add('rule balance', up.at(-1).txt, down[0].txt, Math.abs(above - below), `above ${Math.round(above)} below ${Math.round(below)}: `);
+  }
   return gaps;
 }
 
