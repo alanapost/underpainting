@@ -136,6 +136,17 @@ function icons() {
   });
 }
 
+function covered() {
+  return [...document.querySelectorAll('header a, nav a, main a, footer a')].filter(a => {
+    const r = a.getClientRects()[0];
+    if (!r || !r.width || !r.height || getComputedStyle(a).visibility === 'hidden') return false;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (y < 0 || y > innerHeight) return false;
+    const e = document.elementFromPoint(x, y);
+    return e && e !== a && !a.contains(e);
+  }).map(a => a.textContent.trim().slice(0, 30) || a.getAttribute('aria-label'));
+}
+
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let count = 0, bad = 0, icount = 0;
 for (const url of [...pages.map(p => base + p), ...extra]) for (const w of WIDTHS) {
@@ -148,6 +159,8 @@ for (const url of [...pages.map(p => base + p), ...extra]) for (const w of WIDTH
     const want = rule[w < 800 ? 0 : 1], [lo, hi] = Array.isArray(want) ? want : [want, want];
     if (g.gap < lo - TOL || g.gap > hi + TOL) { bad++; console.log(`SPACING ${url.replace(base, '')} @${w}: ${g.rel} is ${g.gap}px, rule ${lo === hi ? lo : lo + '–' + hi}px  ${g.at}`); }
   }
+  await page.evaluate(() => scrollTo(0, 0));
+  for (const t of await page.evaluate(covered)) { bad++; console.log(`TAP ${url.replace(base, '')} @${w}: link "${t}" is covered by another element, so a tap misses it`); }
   for (const i of await page.evaluate(icons)) {
     icount++;
     if (i.mid < i.lo - 1 || i.mid > i.hi + 1) { bad++; console.log(`ICON ${url.replace(base, '')} @${w}: centre ${i.mid}px above the baseline, rule ${i.lo}–${i.hi}px (x-height to cap-height middle)  ${i.at}`); }
