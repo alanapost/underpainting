@@ -72,7 +72,7 @@ function measure() {
   // 1. inside a group: each block to the lowest block above it in the same column
   for (const c of leaves) {
     const a = leaves.filter(a => a !== c && a.grp === c.grp && a.b <= c.t + 2 && over(a, c)).sort((p, q) => q.b - p.b)[0];
-    if (a && !c.e.matches('.push') && !(a.k === 'head' && c.k === 'head' && Math.abs(a.x - c.x) > 40)) add((a.e.closest('.hero-in') ? 'band ' : '') + a.k + '>' + c.k, a.txt, c.txt, c.t - a.b);
+    if (a && !(a.k === 'head' && c.k === 'head' && Math.abs(a.x - c.x) > 40)) add((a.e.closest('.hero-in') ? 'band ' : '') + a.k + '>' + c.k, a.txt, c.txt, c.t - a.b);
   }
   // 2. between groups in a section: a dark box counts as one group with its own edges
   const G = new Map();
@@ -88,8 +88,10 @@ function measure() {
   }
   const groups = [...G.values()];
   for (const c of groups) {
-    const a = groups.filter(a => a !== c && a.sec === c.sec && a.b <= c.t + 2 && over(a, c)).sort((p, q) => q.b - p.b)[0];
+    let a = groups.filter(a => a !== c && a.sec === c.sec && a.b <= c.t + 2 && over(a, c)).sort((p, q) => q.b - p.b)[0];
     if (!a) continue;
+    // a block wider than the one above starts a new row: measure from the lowest line of that whole row
+    if (c.x < a.x - 2 || c.x2 > a.x2 + 2) for (const m of groups) if (m !== c && m.sec === c.sec && m.b <= c.t + 2 && m.b > a.b && m.t < a.b && m.b > a.t && !over(m, a)) a = m;
     const host = x => x.inner[0].e.closest('.item,.tile,.tier');
     const rel = a.head2 ? 'heading>items' : host(a) && host(a) === host(c) ? 'in-item' : a.tile && c.tile ? 'tile>tile' : a.field && c.field ? 'field-row' : a.row && c.row ? 'row>row' : 'item>item';
     add(rel, a.txt, c.txt, c.t - a.b);

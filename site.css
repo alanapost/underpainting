@@ -145,8 +145,6 @@ details p { margin-top: var(--text); max-width: 38rem; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .textlink { width: fit-content; font-weight: 600; text-decoration: none; text-box: trim-both cap alphabetic; }
 .textlink::before { content: "→\00a0\00a0"; font-weight: 400; }
-/* why: the three price links line up across the columns, so the last gap in a short column grows */
-.textlink.push { margin-top: auto; }
 a.ext { color: inherit; text-decoration: none; }
 a.ext:hover { text-decoration: underline; }
 /* why: hover shows a vine-charcoal sweep behind the link (an under-layer, the name of the place); no motion */

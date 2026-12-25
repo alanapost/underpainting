@@ -64,7 +64,7 @@ The small set of styles every page is built from. Check a design against this li
 | Two light sections | s5 / s6 |
 | The picture band's opening text | s1–s4, one composition; the one button s4 below the line above it |
 
-Only exception: the three price links line up across their columns (`.push`), so the gap above a link in a shorter column grows.
+No exceptions: a link sits the same distance below the last line of its own column, even when columns end at different heights (user, 2026-12-25).
 
 **Type** (two faces: Cormorant Garamond for headings, Source Serif 4 for text):
 - Display: home wordmark `clamp(3.4rem, 11vw, 8.5rem)`; page title `clamp(2.8rem, 7vw, 5rem)`.
