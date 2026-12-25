@@ -120,8 +120,24 @@ function measure() {
   return gaps;
 }
 
+function icons() {
+  return [...document.querySelectorAll('svg.icon')].map(s => {
+    const a = s.closest('button') || s, cs = getComputedStyle(a.parentElement);
+    for (let h = s.closest('[hidden]'); h; h = s.closest('[hidden]')) h.hidden = false;
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const x = c.measureText('x').actualBoundingBoxAscent, H = c.measureText('H').actualBoundingBoxAscent;
+    const mk = document.createElement('span');
+    mk.style.cssText = 'display:inline-block;width:0;height:0';
+    a.parentNode.insertBefore(mk, a);
+    const base = mk.getBoundingClientRect().bottom; mk.remove();
+    const r = s.getBoundingClientRect(), mid = base - (r.top + r.bottom) / 2;
+    return { mid: +mid.toFixed(1), lo: +(x / 2).toFixed(1), hi: +(H / 2).toFixed(1), at: ((s.closest('button, a') || a).getAttribute('aria-label') || (s.closest('button, a') || a).textContent).trim().slice(0, 40) };
+  });
+}
+
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-let count = 0, bad = 0;
+let count = 0, bad = 0, icount = 0;
 for (const url of [...pages.map(p => base + p), ...extra]) for (const w of WIDTHS) {
   const page = await browser.newPage({ viewport: { width: w, height: 900 } });
   await page.goto(url, { waitUntil: 'networkidle' });
@@ -132,8 +148,12 @@ for (const url of [...pages.map(p => base + p), ...extra]) for (const w of WIDTH
     const want = rule[w < 800 ? 0 : 1], [lo, hi] = Array.isArray(want) ? want : [want, want];
     if (g.gap < lo - TOL || g.gap > hi + TOL) { bad++; console.log(`SPACING ${url.replace(base, '')} @${w}: ${g.rel} is ${g.gap}px, rule ${lo === hi ? lo : lo + '–' + hi}px  ${g.at}`); }
   }
+  for (const i of await page.evaluate(icons)) {
+    icount++;
+    if (i.mid < i.lo - 1 || i.mid > i.hi + 1) { bad++; console.log(`ICON ${url.replace(base, '')} @${w}: centre ${i.mid}px above the baseline, rule ${i.lo}–${i.hi}px (x-height to cap-height middle)  ${i.at}`); }
+  }
   await page.close();
 }
 await browser.close(); server.close();
-console.log(`${count} gaps measured, ${bad} break a rule.`);
+console.log(`${count} gaps and ${icount} icons measured, ${bad} break a rule.`);
 process.exit(bad ? 1 : 0);

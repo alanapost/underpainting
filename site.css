@@ -73,6 +73,7 @@ footer .wrap { display: grid; gap: var(--s2); }
 footer a { color: var(--muted); }
 .credit { font-size: 14px; }
 .bgswap { all: unset; display: inline-block; vertical-align: -.24em; margin-left: .35em; cursor: pointer; }
+.bgswap .icon { display: block; margin: 0; }
 .bgswap:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 main > section:not(.hero) { position: relative; z-index: 1; background: var(--bg); padding: calc(var(--section) / 2) 0; }
